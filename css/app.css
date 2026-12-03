@@ -169,3 +169,44 @@ a.out{font-family:var(--sans);color:var(--accent-ink);font-weight:600;display:in
 .rn{display:block;font-family:var(--sans);font-weight:600;font-size:17px;color:var(--accent-ink,var(--accent));margin:-4px 0 6px;letter-spacing:.01em}
 .practice.move{gap:14px;margin-top:6px}.practice.move p{font-size:17px;line-height:1.45}
 .fig.xs svg{height:96px}
+
+/* chips */
+.n{display:inline-flex;align-items:baseline;gap:3px;font-family:var(--sans);font-weight:700;font-size:.86em;padding:0 6px;border-radius:6px;color:#fff;line-height:1.5;white-space:nowrap;vertical-align:1px}
+.n i{font-style:normal;font-weight:500;font-size:.8em;opacity:.88}
+.n.v0{background:var(--v0)}.n.v1{background:var(--v1)}.n.v2{background:var(--v2)}.n.v3{background:var(--v3)}.n.v4{background:var(--v4)}.n.v5{background:var(--v5)}
+.ch{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--sans);border:1.5px solid currentColor;border-radius:8px;padding:1px 7px;line-height:1.1;vertical-align:middle;margin:1px 0}
+.ch b{font-size:.85em;font-weight:700}.ch i{font-style:normal;font-size:.66em;opacity:.7;font-weight:600}
+small.rn{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top:1px}
+.play small.rn,.opt small.rn{display:inline;margin-left:6px}
+.mv .nm{font-family:var(--sans);font-weight:700}
+/* terms */
+.word{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:2px dotted var(--accent);font-weight:600;cursor:pointer}
+.word.on{background:rgba(217,138,58,.18);border-radius:3px}
+.define{background:var(--card2);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;margin:2px 0 14px;display:grid;gap:6px}
+.scr.abyss .define{background:#25313b}
+.define b{font-family:var(--sans);font-size:14px}
+.define p{font-size:16px;margin:0}
+/* keyboards, steps, trio, meter */
+svg.kbd{display:block;width:100%;height:auto;max-width:400px;margin:6px 0 10px;overflow:visible}
+.steps{display:grid;gap:8px;margin:4px 0 8px}
+.step{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.step .k{font-family:var(--sans);font-weight:700;font-size:12px;background:var(--ink);color:var(--fog);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;margin-top:3px}
+.step p{font-size:18px;margin:0}
+.trio{display:grid;gap:12px;margin:4px 0 12px}
+.trio>div{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start}
+.trio p{font-size:17px;line-height:1.45;margin:0}
+.trio em{display:block;font-family:var(--sans);font-style:normal;font-size:11.5px;font-weight:600;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1px}
+.ic{width:22px;height:22px;margin-top:2px;background-repeat:no-repeat;background-size:contain}
+.ic.down{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M13 4v16M7 14l6 6 6-6' stroke='%23d98a3a' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+.ic.mean{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='8' stroke='%235f8fbd' stroke-width='2.6' fill='none'/%3E%3Ccircle cx='13' cy='13' r='2.6' fill='%235f8fbd'/%3E%3C/svg%3E")}
+.ic.feel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M4 16c3-6 6-6 9 0s6 6 9 0' stroke='%233d8a7a' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+.meter{display:grid;gap:4px;margin:6px 0 4px;padding-top:20px}
+.meter .bar{height:8px;border-radius:5px;background:linear-gradient(90deg,#c7553a,#e5b35a 50%,#5d9b7e);position:relative}
+.meter .dot{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--fog);border:3px solid var(--ink);transform:translate(-50%,-50%)}
+.meter .dot.last{background:var(--ink)}
+.meter .dot b{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-family:var(--sans);font-size:11.5px;white-space:nowrap}
+.meter .lab{display:flex;justify-content:space-between;font-family:var(--sans);font-size:11px;color:var(--muted)}
+svg.kbd text{font-family:var(--sans)}
+.meter{padding-bottom:16px}
+.meter .dot:nth-child(even) b{bottom:auto;top:16px}
+.meter .lab{margin-top:14px}

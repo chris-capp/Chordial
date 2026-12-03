@@ -28,8 +28,12 @@ One chord or concept per day, explored to absurd depth, for a producer (FL Studi
 - [x] Day system: Day 1 = 2 Dec 2026; Day 2 sus4, Day 3 sus2, Day 4 add9. Days sheet (tap the date), early unlock on passing the check (max 2/day)
 - [x] Flow: every screen ends with a "Next" cue; last screen of a topic links to the next topic with a bridge line; Ideas ends with tomorrow's teaser
 - [x] Audio: iOS unlock (audio session, silent element, first-touch warm-up), offline render self-test per instrument, live level meter
+- [x] Teaching style (approved from mock-up): numerals beside letters, Motion uses "What happens / What it means / How it feels" moves with keyboards + tension meter, Anatomy starts with step-by-step builds, tappable glossary terms
+- [x] Days 5–14 written: major, minor, inversions, dominant 7th, major 7th, minor 7th, ii–V–I, diminished/half-diminished, augmented, borrowed ♭VI/♭VII. All pass the 12-key note test and a full-screen walkthrough
+- [x] House groove added; tests reject unknown groove names
 - [ ] User test on iPhone → feedback
 - [ ] 100-day curriculum draft (user wants to test first)
 - [ ] Library/Collection, knowledge-graph view, review system, streaks, recap reel
-- [ ] Hosting (GitHub Pages) + push notifications
+- [x] Hosting: GitHub Pages from main (https://chris-capp.github.io/chordial/)
+- [ ] Push notifications
 - [ ] Sampled instruments to replace synthesized ones

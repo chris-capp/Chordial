@@ -238,6 +238,7 @@
     slowjazz: { label: 'Slow jazz', bpm: 62, sw: 0.64, p: { b: 'x...x...x...x...', r: 'x.....x.x.....x.' } },
     cinematic: { label: 'Cinematic', bpm: 88, sw: 0, p: { t: 'x.......x..x....', k: 'x...............' } },
     fusion: { label: 'Fusion', bpm: 112, sw: 0.52, bass: true, p: { k: 'x..x..x...x.x...', s: '....x.......x..x', h: 'xxxxxxxxxxxxxxxx' } },
+    house: { label: 'House', bpm: 122, sw: 0, bass: true, p: { k: 'x...x...x...x...', c: '....x.......x...', h: '..x...x...x...x.' } },
     game: { label: 'Game', bpm: 150, sw: 0, p: { k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.' } }
   };
 

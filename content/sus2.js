@@ -43,11 +43,10 @@
 
     { id: 'anatomy', t: 'Anatomy', bridge: 'You’ve heard it float. Next, what it’s made of.', layers: [
       { tier: 'surface', screens: [
-        { k: 'list', h: 'What’s inside', items: [
-          ['{1}', 'The root.'],
-          ['{2}', 'Sits below where the 3rd would be.'],
-          ['{5}', 'The frame.'],
-          ['No 3rd', 'Neither major nor minor.']] },
+        { k: 'build', h: 'Build it in two moves', steps: [
+          { p: 'Play {1}^: {1}, {3} and {5}.', to: ['1@0', '3', '5'] },
+          { p: 'Drop {3} down two keys (a whole tone) to {2}.', from: ['1@0', '3', '5'], to: ['1@0', '2', '5'] }],
+          p: 'That’s {1}sus2. Like sus4, it has no 3rd, but its {2} sits below where the 3rd was instead of above.' },
         { k: 'text', h: 'A 2nd and a 4th', p: '{1} up to {2} is a major 2nd. {2} up to {5} is a perfect 4th. Yesterday’s sus4 had the same two intervals in the other order.' }
       ] },
       { tier: 'deep', screens: [
@@ -70,17 +69,17 @@
     { id: 'motion', t: 'Motion', bridge: 'Now where it goes, and what each move feels like.', layers: [
       { tier: 'surface', screens: [
         { k: 'move', h: 'Up into major', ex: [{ l: '{1}sus2, {1}', seq: ['sus2', 'maj'] }],
-          what: '{2} rises a whole tone to {3}.',
+          t: [0.35, 0.05], what: '{2} rises a whole tone to {3}.',
           means: 'A resolution that goes up. Most tense notes fall to settle; this one climbs, so it feels like lifting rather than landing.',
           feels: 'Gentle brightening, like the sun clearing a hill. Less relief than sus4, more lift.' },
         { k: 'move', h: 'Up into minor', ex: [{ l: '{1}sus2, {1}m', seq: ['sus2', 'min'] }],
-          what: '{2} rises a semitone to {b3}.',
+          t: [0.35, 0.15], what: '{2} rises a semitone to {b3}.',
           means: 'A semitone is the tightest pull in music, so this resolution is stronger than the one into major.',
           feels: 'The calm cracks. The loop suddenly turns sad.' }
       ] },
       { tier: 'deep', screens: [
         { k: 'move', h: 'Down to the root', ex: [{ l: '{1}add9, {1}', seq: ['add9top', 'majtop'] }],
-          what: 'Over a full chord, {2} sits on top as a 9th and steps down to {1}.',
+          t: [0.25, 0.05], what: 'Over a full chord, {2} sits on top as a 9th and steps down to {1}.',
           means: 'The 9–8 suspension: the colour note drains away and the plain chord is left.',
           feels: 'Settling into a chair. Quieter and more final.' },
         { k: 'list', h: 'Rising suspensions', items: [

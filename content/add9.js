@@ -42,11 +42,10 @@
 
     { id: 'anatomy', t: 'Anatomy', bridge: 'You’ve heard the sparkle. Next, where it comes from.', layers: [
       { tier: 'surface', screens: [
-        { k: 'list', h: 'What’s inside', items: [
-          ['{1}', 'The root.'],
-          ['{3}', 'Back again. The chord is major.'],
-          ['{5}', 'The frame.'],
-          ['{2} as 9th', 'The colour, an octave above {2}.']] },
+        { k: 'build', h: 'Build it in two moves', steps: [
+          { p: 'Play {1}^, spread out: {1} low, then {5}, then {3}.', to: ['1@-1', '5@-1', '3'] },
+          { p: 'Add {2} on top, above {3}.', from: ['1@-1', '5@-1', '3'], to: ['1@-1', '5@-1', '3', '2@1'] }],
+          p: 'That’s {1}add9. It’s still a happy major chord, with one extra note that sparkles.' },
         { k: 'text', h: '“Add” means no 7th', p: 'add9 is a triad plus a 9th. Add the 7th as well and it becomes maj9, which is a different, jazzier sound.' }
       ] },
       { tier: 'deep', screens: [
@@ -69,17 +68,17 @@
     { id: 'motion', t: 'Motion', bridge: 'Now where it goes, if it goes anywhere, and what that feels like.', layers: [
       { tier: 'surface', screens: [
         { k: 'move', h: 'Staying put', ex: [{ l: '{1}, then {1}add9', seq: ['maj', 'add9'] }],
-          what: 'Usually nothing moves. add9 is a destination.',
+          t: [0.05, 0.1], what: 'Usually nothing moves. add9 is a destination.',
           means: 'The 9th is colour, not tension, so it has nowhere it needs to go.',
           feels: 'Home, but nicer. Settled, with a little sparkle.' },
         { k: 'move', h: 'Arriving from sus2', ex: [{ l: '{1}sus2, {1}add9', seq: ['sus2', 'add9'] }],
-          what: '{2} holds and {3} arrives underneath it.',
+          t: [0.35, 0.1], what: '{2} holds and {3} arrives underneath it.',
           means: 'The missing verdict arrives: the chord becomes major and keeps its colour.',
           feels: 'The sun coming out. The float turns warm.' }
       ] },
       { tier: 'deep', screens: [
         { k: 'move', h: '9 to 8', ex: [{ l: '{1}add9, {1}', seq: ['add9top', 'majtop'] }],
-          what: '{2} on top steps down to {1}.',
+          t: [0.15, 0.03], what: '{2} on top steps down to {1}.',
           means: 'The old counterpoint resolution: the 9th was a suspension and now it settles.',
           feels: 'A tidy ending, like a full stop after a comma.' },
         { k: 'text', h: 'A stable dissonance', p: 'In 1700s counterpoint a 9th had to resolve. In pop, jazz and film it can stay, because {2} sits a 7th above {3}, not a 2nd.' },

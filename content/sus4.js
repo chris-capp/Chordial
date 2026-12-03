@@ -62,11 +62,10 @@
 
     { id: 'anatomy', t: 'Anatomy', bridge: 'You’ve heard the pull. Next, the note that causes it.', layers: [
       { tier: 'surface', screens: [
-        { k: 'list', h: 'What’s inside', items: [
-          ['{1}', 'The root. Everything is measured up from here.'],
-          ['{4}', 'Sits where the 3rd would be, a semitone above {3}.'],
-          ['{5}', 'The frame. Stable against the root.'],
-          ['No 3rd', 'Nothing tells your ear major or minor.']] },
+        { k: 'build', h: 'Build it in two moves', steps: [
+          { p: 'Play {1}^: {1}, {3} and {5}.', to: ['1@0', '3', '5'] },
+          { p: 'Slide {3} up one key to {4}.', from: ['1@0', '3', '5'], to: ['1@0', '4', '5'] }],
+          p: 'That’s {1}sus4. The 3rd is gone, so the chord is neither happy nor sad. It waits.' },
         { k: 'text', h: 'A 4th and a 2nd', p: '{1} up to {4} is a perfect 4th. {4} up to {5} is a major 2nd. Together they span a perfect 5th.' }
       ] },
       { tier: 'deep', screens: [
@@ -90,21 +89,21 @@
     { id: 'motion', t: 'Motion', bridge: 'Now where it comes from, where it goes, and what each move feels like.', layers: [
       { tier: 'surface', screens: [
         { k: 'move', h: 'Into major', ex: [{ l: '{1}sus4, {1}', seq: ['sus4', 'maj'] }],
-          what: '{4} steps down a semitone to {3}. Nothing else moves.',
+          t: [0.6, 0.05], what: '{4} steps down a semitone to {3}. Nothing else moves.',
           means: 'A resolution: a tense note settles onto a stable one. Your ear was waiting for {3}, and now it has it.',
           feels: 'A held breath let out. Relief and arrival.' },
         { k: 'move', h: 'Into minor', ex: [{ l: '{1}sus4, {1}m', seq: ['sus4', 'min'] }],
-          what: '{4} drops a whole tone to {b3}.',
+          t: [0.6, 0.15], what: '{4} drops a whole tone to {b3}.',
           means: 'Still a resolution, but the answer is minor. The wait ends somewhere darker than expected.',
           feels: 'Arrival with a twist, like opening a door onto a dimmer room.' }
       ] },
       { tier: 'deep', screens: [
         { k: 'move', h: 'Held over', ex: [{ l: '{4}/{1}, {1}sus4, {1}', seq: ['iv64', 'sus4', 'maj'] }],
-          what: '{4} is already sounding in {4}/{1}. The chord changes, {4} stays and clashes, then falls to {3}.',
+          t: [0.25, 0.6, 0.05], what: '{4} is already sounding in {4}/{1}. The chord changes, {4} stays and clashes, then falls to {3}.',
           means: 'This is a suspension: prepare, hold, release. The held note is left over from the last chord and has to catch up.',
           feels: 'A lingering echo, like the last word of a sentence hanging in the air.' },
         { k: 'move', h: 'Out of nowhere', ex: [{ l: '{5}, {1}sus4, {1}', seq: ['v', 'sus4', 'maj'] }],
-          what: 'From {5}^, {4} appears without being in the chord before.',
+          t: [0.35, 0.6, 0.05], what: 'From {5}^, {4} appears without being in the chord before.',
           means: 'Unprepared. The tension is added on purpose, not carried over.',
           feels: 'More of a jolt. A deliberate pause rather than a natural echo.' },
         { k: 'practice', why: 'This is the fourth-species rule from your Vault, frozen into one chord.',
@@ -113,7 +112,7 @@
       ] },
       { tier: 'abyss', screens: [
         { k: 'move', h: 'The dominant sus', ex: [{ l: '{5}7sus4, {1}', seq: ['v7sus', 'maj'] }, { l: '{5}7sus4, {5}7, {1}', seq: ['v7sus', 'v7', 'maj'] }],
-          what: '{5}7sus4 ({5}, {1}, {2}, {4}) sits where {5}7 would, right before home.',
+          t: [0.45, 0.05], what: '{5}7sus4 ({5}, {1}, {2}, {4}) sits where {5}7 would, right before home.',
           means: 'The dominant ({5}7) is the chord that points home: its {7} wants to rise to {1}. The sus version swaps {7} for {1}, so home is already sounding.',
           feels: 'Seeing home from the end of the street. A softer, warmer pull that can wait or slide straight in.' },
         { k: 'text', h: 'Gospel to fusion', p: 'Voiced as {4}/{5}, it is the gospel and R&B delay: the band leans on it while the singer holds the last word. Herbie Hancock’s “Maiden Voyage” uses 7sus4 chords as places to stay, so nothing feels like it has to land.' },

@@ -6,7 +6,7 @@
   const NAT = [0, 2, 4, 5, 7, 9, 11];
   // degree -> [semitones above root, letter steps above root]
   const DEG = {
-    '1': [0, 0], 'b2': [1, 1], '2': [2, 1], '#2': [3, 1], 'b3': [3, 2], '3': [4, 2],
+    '1': [0, 0], '#1': [1, 0], 'b2': [1, 1], '2': [2, 1], '#2': [3, 1], 'b3': [3, 2], '3': [4, 2],
     '4': [5, 3], '#4': [6, 3], 'b5': [6, 4], '5': [7, 4], '#5': [8, 4], 'b6': [8, 5],
     '6': [9, 5], 'bb7': [9, 6], 'b7': [10, 6], '7': [11, 6],
     '9': [14, 8], 'b9': [13, 8], '11': [17, 10], '#11': [18, 10], '13': [21, 12]
@@ -65,52 +65,62 @@
   // Octave number of a spelled note (handles B♯/C♭ crossings)
   function octaveOf(n) { return Math.round((n.midi - n.acc - NAT[n.li]) / 12) - 1; }
 
-  // Replace {deg} tokens with note names in the current key
-  // Text formatting. Tokens like {4} are scale degrees; a token followed by a chord
-  // suffix ({6}m7, {5}7sus4, {4}/{1}) or marked with ^ ({1}^) is a chord.
-  // opts.names: 'both' (numerals with letters), 'numerals', 'letters'.
-  // opts.ctx: 'prose' (bare token = note) or 'chord' (bare token = chord, e.g. a chord label).
+  // ---------- text ----------
+  // Tokens like {4} are scale degrees. A token followed by a chord suffix ({6}m7, {5}7sus4,
+  // {4}/{1}) or marked with ^ ({1}^) is a chord. A bare token followed by 0-4 is a register ({1}3 = C3).
+  // opts.names: 'both' | 'numerals' | 'letters'
+  // opts.ctx:   'prose' (bare token = note) | 'chord' (bare token = chord: labels, chord names)
+  // opts.out:   'html' (coloured chips) | 'plain' (text for SVG, buttons, headings)
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
   const SYM = d => d.replace(/^bb/, '𝄫').replace(/^b/, '♭').replace(/^#/, '♯');
-  const TOK = /\{(bb|b|#)?(\d{1,2})\}(\^?)((?:\([^)\s]*\)|[^\s,.;:!?()\]|’'“”—–{]|\{(?:bb|b|#)?\d{1,2}\})*)/g;
+  const TOK = /\{(bb|b|#)?(\d{1,2})\}(\^?)((?:\([^)\s]*\)|[^\s,.;:!?()\]|’'“”—–{<]|\{(?:bb|b|#)?\d{1,2}\})*)/g;
+  const H = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Colour family of a degree: root, 3rds, 5ths, 7ths, everything else (the colour/tension notes)
+  function degClass(deg) {
+    const n = +String(deg).replace(/\D/g, '');
+    return { 1: 'v1', 8: 'v1', 3: 'v4', 10: 'v4', 5: 'v3', 12: 'v3', 7: 'v5' }[n] || (n === 4 || n === 11 ? 'v2' : 'v0');
+  }
   function letterOf(key, deg) {
     const sp = spell(key, deg);
     const odd = Math.abs(sp.acc) === 2 || ['F♭', 'C♭', 'E♯', 'B♯'].includes(sp.name);
     return { name: sp.name, odd, plain: PLAIN[sp.pc] };
   }
-  function noteText(key, deg, names) {
-    const L = letterOf(key, deg);
-    if (names === 'letters') return L.odd ? `${L.name} (=${L.plain})` : L.name;
-    if (names === 'numerals') return SYM(deg);
-    return `${SYM(deg)} (${L.odd ? L.name + ' =' + L.plain : L.name})`;
-  }
   function roman(deg, suffix) {
     const m = deg.match(/^(bb|b|#)?(\d+)$/), acc = m[1] || '', n = (+m[2] - 1) % 7;
-    let num = ROMAN[n], suf = suffix;
+    let num = ROMAN[n], suf = suffix || '';
     if (/^m(?!aj)/.test(suf)) { num = num.toLowerCase(); suf = suf.slice(1); }
+    else if (/^[°ø]/.test(suf)) num = num.toLowerCase();
     suf = suf.replace(/\{(bb|b|#)?(\d{1,2})\}/g, (x, a, d) => SYM((a || '') + d));
     return SYM(acc) + num + suf;
   }
   function fmt(key, s, opts) {
     if (!s) return '';
-    const names = (opts && opts.names) || 'both', ctx = (opts && opts.ctx) || 'prose';
-    return String(s).replace(TOK, (m, a, n, caret, suffix) => {
+    opts = opts || {};
+    const names = opts.names || 'both', ctx = opts.ctx || 'prose', html = opts.out === 'html';
+    const text = html ? H(String(s)) : String(s);
+    return text.replace(TOK, (m, a, n, caret, suffix) => {
       const deg = (a || '') + n;
       if (!DEG[deg]) return m;
       const register = /^[0-4]$/.test(suffix);
       const isChord = !register && (caret || suffix || ctx === 'chord');
+      if (register) return letterOf(key, deg).name + suffix;
       if (!isChord) {
-        if (register) { const L = letterOf(key, deg); return L.name + suffix; }
-        return noteText(key, deg, names);
+        const L = letterOf(key, deg), lt = L.odd ? `${L.name} (=${L.plain})` : L.name;
+        if (!html) return names === 'numerals' ? SYM(deg) : lt;
+        const tip = L.odd ? ` title="Same key as ${L.plain}"` : '';
+        const inner = names === 'letters' ? L.name : names === 'numerals' ? SYM(deg) : `${L.name}<i>${SYM(deg)}</i>`;
+        return `<span class="n ${degClass(deg)}"${tip}>${inner}</span>`;
       }
       const letters = letterOf(key, deg).name + suffix.replace(/\{(bb|b|#)?(\d{1,2})\}/g, (x, b, d) => letterOf(key, (b || '') + d).name);
-      if (names === 'letters') return letters;
       const r = roman(deg, suffix);
-      return names === 'numerals' ? r : `${r} (${letters})`;
+      if (!html) return names === 'numerals' ? r : letters;
+      if (names === 'letters') return `<span class="ch"><b>${letters}</b></span>`;
+      if (names === 'numerals') return `<span class="ch"><b>${r}</b></span>`;
+      return `<span class="ch"><b>${letters}</b><i>${r}</i></span>`;
     });
   }
 
   function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  window.Theory = { KEYS, DEG, spell, voice, fmt, roman, rootMidi, octaveOf, midiHz, keyPc };
+  window.Theory = { KEYS, DEG, spell, voice, fmt, roman, degClass, rootMidi, octaveOf, midiHz, keyPc };
 })();

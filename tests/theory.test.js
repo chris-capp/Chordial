@@ -38,8 +38,18 @@ window.DECKS.forEach(D => T.KEYS.forEach(k => {
   D.quiz.forEach(q => (q.audio || []).forEach(a => refs.push(...a)));
   D.tryit.loop.forEach(x => x && refs.push(x)); D.tryit.options.forEach(o => refs.push(o.k));
   refs.forEach(r => { if (!ids.has(r)) { fails++; console.log('Missing chord', D.id, r); } });
+  if (!ids.has(D.id) || !ids.has('maj')) { fails++; console.log('Deck needs chords.' + D.id + ' and chords.maj', D.id); }
+  JSON.stringify(D.topics, (key, val) => { if (val && val.k === 'build') val.steps.forEach((st, i) => { check(k, { d: st.to }, D.id + ' build' + i); if (st.from) check(k, { d: st.from }, D.id + ' build' + i); }); return val; });
+  JSON.stringify(D.topics, (key, val) => { if (key === 'groove' && !/(none|lofi|trap|rnb|jazz|slowjazz|cinematic|fusion|house|game)$/.test(val)) { fails++; console.log('Unknown groove', D.id, val); } return val; });
+  if (!D.atlasFrom) { fails++; console.log('Missing atlasFrom', D.id); }
   refs.filter(r => r && !(r in D.nodes) && JSON.stringify(D.topics).includes(`'${r}'`) && false);
 }));
+require('../js/glossary.js');
+T.KEYS.forEach(k => Object.entries(window.GLOSSARY).forEach(([n, g]) => {
+  (g.show || []).forEach((d, i) => check(k, { d }, 'glossary ' + n + i));
+  const left = T.fmt(k, g.p).match(/\{(bb|b|#)?\d{1,2}\}/g); if (left) { fails++; console.log('Glossary tokens', n, left); }
+}));
+const days = window.DECKS.map(d => d.day); if (new Set(days).size !== days.length) { fails++; console.log('Duplicate day numbers', days); }
 const D = window.DECKS.find(d => d.id === 'sus4');
 // sanity: C key sus4 is C F G
 const c = T.voice(T.KEYS[0], D.chords.sus4).map(n => n.name).join(' ');

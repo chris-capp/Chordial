@@ -39,7 +39,8 @@
       c.notes.forEach((n, v) => {
         const y = H - (n.midi - lo + 1) * rh;
         const x = kw + i * cw + 8, w = cw - 16;
-        s += `<rect class="${act ? 'nb on' : 'nb'}" x="${x}" y="${y + 1}" width="${w}" height="${Math.max(3, rh - 2)}" rx="3" fill="${VC[v % VC.length]}"/>`;
+        const fill = n.deg && window.Theory ? `var(--${Theory.degClass(n.deg)})` : VC[v % VC.length];
+        s += `<rect class="${act ? 'nb on' : 'nb'}" x="${x}" y="${y + 1}" width="${w}" height="${Math.max(3, rh - 2)}" rx="3" fill="${fill}"/>`;
         if (opts.labels !== false && rh >= 5.5 && w > 34) { const fs = Math.max(9, Math.min(11, rh + 2)); s += `<text x="${x + 5}" y="${y + rh / 2 + fs * 0.36}" font-size="${fs}" fill="var(--nbt)" font-weight="700" stroke="var(--keyw)" stroke-width="2.4" paint-order="stroke">${esc(n.name)}</text>`; }
       });
       if (c.name && opts.names !== false) {
@@ -124,5 +125,41 @@
     svg.innerHTML = s;
   }
 
-  window.Draw = { pianoRoll, staff, map, esc };
+  // Keyboard picture. lit: notes sounding [{midi,name,deg}]; ghost: notes that just left [{midi,name}];
+  // arrows: [[fromMidi, toMidi]]; the keyboard spans the notes with a little room either side.
+  const WHITE = [0, 2, 4, 5, 7, 9, 11];
+  function keys(svg, o) {
+    const ms = [...o.lit, ...(o.ghost || [])].map(n => n.midi);
+    let lo = Math.min(...ms) - 2, hi = Math.max(...ms) + 2;
+    while (!WHITE.includes(((lo % 12) + 12) % 12)) lo--;
+    while (!WHITE.includes(((hi % 12) + 12) % 12)) hi++;
+    while (hi - lo < 16) { hi++; if (hi - lo < 16) lo--; }
+    while (!WHITE.includes(((lo % 12) + 12) % 12)) lo--;
+    while (!WHITE.includes(((hi % 12) + 12) % 12)) hi++;
+    const whites = []; for (let m = lo; m <= hi; m++) if (WHITE.includes(((m % 12) + 12) % 12)) whites.push(m);
+    const W = 340, top = 18, H = 78, ww = W / whites.length, bw = ww * 0.6, bh = H * 0.6;
+    const xOf = m => { const wi = whites.indexOf(m); return wi >= 0 ? wi * ww + ww / 2 : (whites.indexOf(m - 1) + 1) * ww; };
+    const litOf = m => o.lit.find(n => n.midi === m), ghostOf = m => (o.ghost || []).find(n => n.midi === m);
+    const col = n => `var(--${Theory.degClass(n.deg)})`;
+    let s = '';
+    whites.forEach((m, i) => {
+      const L = litOf(m), G = ghostOf(m);
+      s += `<rect x="${i * ww + 0.75}" y="${top}" width="${ww - 1.5}" height="${H}" rx="4" fill="${L ? col(L) : 'var(--keyw)'}" stroke="${G ? 'var(--accent)' : 'var(--rule)'}" stroke-width="${G ? 1.6 : 1}" ${G ? 'stroke-dasharray="3 3"' : ''}/>`;
+      if (L || G) s += `<text x="${i * ww + ww / 2}" y="${top + H - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="${L ? '#fff' : 'var(--muted)'}">${esc((L || G).name)}</text>`;
+    });
+    for (let m = lo; m <= hi; m++) if (!WHITE.includes(((m % 12) + 12) % 12)) {
+      const L = litOf(m), G = ghostOf(m), x = xOf(m) - bw / 2;
+      s += `<rect x="${x}" y="${top}" width="${bw}" height="${bh}" rx="3" fill="${L ? col(L) : 'var(--keyb)'}" stroke="${G ? 'var(--accent)' : 'none'}" stroke-width="2" ${G ? 'stroke-dasharray="3 2"' : ''}/>`;
+      if (L || G) s += `<text x="${xOf(m)}" y="${top + bh - 6}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${esc((L || G).name)}</text>`;
+    }
+    (o.arrows || []).forEach(([a, b]) => {
+      const x1 = xOf(a), x2 = xOf(b), mid = (x1 + x2) / 2, lift = Math.min(16, 6 + Math.abs(x2 - x1) / 6);
+      s += `<path d="M${x1} ${top - 2} Q${mid} ${top - 2 - lift} ${x2} ${top - 3}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`;
+      s += `<path d="M${x2} ${top - 1} l${x2 > x1 ? -6 : 6} -6 l${x2 > x1 ? 1 : -1} 8z" fill="var(--accent)"/>`;
+    });
+    svg.setAttribute('viewBox', `0 0 ${W} ${top + H + 2}`);
+    svg.innerHTML = s;
+  }
+
+  window.Draw = { pianoRoll, staff, map, keys, esc };
 })();
