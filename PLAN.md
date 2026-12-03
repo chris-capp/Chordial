@@ -20,10 +20,14 @@ One chord or concept per day, explored to absurd depth, for a producer (FL Studi
 
 ## Content authoring rules
 - Write notes as degree tokens (`{1}`, `{b3}`, `{#4}`…) so text follows the current key; chords are degree lists (first = bass, `deg@n` pins octave).
-- Run `node tests/theory.test.js` after every content change (spelling, pitch, bass, unresolved tokens in all 12 keys).
+- Run `node tests/theory.test.js` after every content change (spelling, pitch, bass, unresolved tokens, missing chord ids; all decks in content/, all 12 keys).
+- New deck: copy content/sus2.js, set `id` and `day`, add a `bridge` per topic and a `teaser`, add the script to index.html and sw.js FILES, bump sw VERSION.
 
 ## Status
 - [x] Prototype deck: sus4 (all topics, Mechanics section, mini-DAW, MIDI, quiz, maps)
+- [x] Day system: Day 1 = 2 Dec 2026; Day 2 sus4, Day 3 sus2, Day 4 add9. Days sheet (tap the date), early unlock on passing the check (max 2/day)
+- [x] Flow: every screen ends with a "Next" cue; last screen of a topic links to the next topic with a bridge line; Ideas ends with tomorrow's teaser
+- [x] Audio: iOS unlock (audio session, silent element, first-touch warm-up), offline render self-test per instrument, live level meter
 - [ ] User test on iPhone → feedback
 - [ ] 100-day curriculum draft (user wants to test first)
 - [ ] Library/Collection, knowledge-graph view, review system, streaks, recap reel

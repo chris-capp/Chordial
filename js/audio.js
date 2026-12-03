@@ -4,16 +4,14 @@
 (function () {
   const A = { ctx: null, out: null, rev: null, noise: null, listeners: [] };
 
-  function init() {
-    if (A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume(); return A.ctx; }
-    const C = window.AudioContext || window.webkitAudioContext;
-    A.ctx = new C();
-    const ctx = A.ctx;
+  // Build the output graph on any context (live, or offline for tests)
+  function setup(ctx) {
+    A.ctx = ctx;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
     A.out = ctx.createGain(); A.out.gain.value = 0.7;
     A.out.connect(comp); comp.connect(ctx.destination);
-    // generated hall impulse
+    A.meter = ctx.createAnalyser(); A.meter.fftSize = 2048; comp.connect(A.meter);
     const len = Math.floor(ctx.sampleRate * 2.4);
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) {
@@ -27,6 +25,55 @@
     const nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     A.noise = nb;
     return ctx;
+  }
+
+  // iPhone: route Web Audio as media playback so the ring/silent switch doesn't mute it.
+  let unlocked = false;
+  function unlockIOS(ctx) {
+    if (unlocked) return; unlocked = true;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { // older iOS: a silent media element switches the session to playback
+      const el = document.createElement('audio');
+      el.setAttribute('playsinline', ''); el.muted = false; el.volume = 0.001;
+      el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+    try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
+  }
+
+  // Must be called from a tap/click handler the first time.
+  function init() {
+    if (!A.ctx || A.offline) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      A.offline = false;
+      setup(new C({ latencyHint: 'interactive' }));
+    }
+    unlockIOS(A.ctx);
+    if (A.ctx.state !== 'running') { const r = A.ctx.resume(); if (r && r.catch) r.catch(() => {}); }
+    return A.ctx;
+  }
+
+  // Live output level (0..1), used by tests and the play glow
+  function level() {
+    if (!A.meter) return 0;
+    const d = new Float32Array(A.meter.fftSize); A.meter.getFloatTimeDomainData(d);
+    let s = 0; for (const x of d) s += x * x; return Math.sqrt(s / d.length);
+  }
+
+  // Render one chord offline for every instrument and report peak/RMS (self-test, no speakers needed)
+  async function selfTest(midis) {
+    const res = {};
+    for (const k of Object.keys(INST)) {
+      const ctx = new OfflineAudioContext(2, 44100 * 3, 44100);
+      setup(ctx); A.offline = true;
+      playChord(midis.map(m => ({ midi: m })), { inst: k, mode: 'block', dur: 2, when: 0.05 });
+      const buf = await ctx.startRendering();
+      const d = buf.getChannelData(0); let pk = 0, s = 0;
+      for (const x of d) { pk = Math.max(pk, Math.abs(x)); s += x * x; }
+      res[k] = { peak: +pk.toFixed(3), rms: +Math.sqrt(s / d.length).toFixed(4) };
+    }
+    A.ctx = null; A.offline = false;
+    return res;
   }
 
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -167,7 +214,7 @@
   // ---------- chord playback ----------
   // notes: [{midi}], opts: {inst, mode:'block'|'strum'|'arp', strum(sec), dur, vel, when}
   function playChord(notes, o) {
-    init();
+    if (!A.offline) init();
     const ctx = A.ctx, t0 = (o.when != null ? o.when : ctx.currentTime + 0.03);
     const inst = INST[o.inst] || INST.piano, dur = o.dur || 2.2, vel = o.vel || 0.9;
     const ms = notes.map(n => n.midi).sort((a, b) => a - b);
@@ -228,5 +275,5 @@
   }
   function stopLoop() { seq.on = false; if (seq.timer) clearInterval(seq.timer); seq.timer = null; }
 
-  window.Audio2 = { init, playChord, startLoop, stopLoop, INST, GROOVES, isLooping: () => seq.on };
+  window.Audio2 = { init, playChord, startLoop, stopLoop, INST, GROOVES, level, selfTest, isLooping: () => seq.on };
 })();

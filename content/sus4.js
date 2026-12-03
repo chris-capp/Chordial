@@ -11,8 +11,9 @@
      voice    {voice, h, p}               moves for one note (Mechanics)
      hero / tryit / quiz / mood / map / prog / song / prompt
 */
-window.DECK = {
+(window.DECKS = window.DECKS || []).push({
   id: 'sus4', day: 2,
+  teaser: 'Take the 3rd out and put {4} in its place. A chord that waits.',
   name: '{1}sus4', full: 'Suspended fourth', formula: '1 4 5',
   hero: { n: '{1}sus4', d: ['1@-1', '1', '4', '5'] },
 
@@ -58,7 +59,7 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'sus2', 'v:Fourth-Species Counterpoint and Suspensions'] }] }
     ] },
 
-    { id: 'anatomy', t: 'Anatomy', layers: [
+    { id: 'anatomy', t: 'Anatomy', bridge: 'You’ve heard the pull. Next, the note that causes it.', layers: [
       { tier: 'surface', screens: [
         { k: 'list', h: 'What’s inside', items: [
           ['{1}', 'The root. Everything is measured up from here.'],
@@ -85,7 +86,7 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'sus2', 'quartal', 'power', 'v:Bass as Harmonic Coordinate System', 'v:Low-Interval Limit'] }] }
     ] },
 
-    { id: 'motion', t: 'Motion', layers: [
+    { id: 'motion', t: 'Motion', bridge: 'Now where it comes from, and where it goes.', layers: [
       { tier: 'surface', screens: [
         { k: 'list', h: 'Before and after', items: [
           ['From {4}/{1}', '{4} is already sounding and is held over.'],
@@ -111,7 +112,7 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'v7sus', 'iv64', 'v:Fourth-Species Counterpoint and Suspensions', 'v:Harmonic Fragility and Tonic Withholding'] }] }
     ] },
 
-    { id: 'mechanics', t: 'Mechanics', layers: [
+    { id: 'mechanics', t: 'Mechanics', bridge: 'Zoom in: each note, and every move it can make.', layers: [
       { tier: 'surface', screens: [
         { k: 'voice', voice: '{4}', h: '{4} leans down', p: 'A semitone above {3}. The strongest pull in the chord.' },
         { k: 'voice', voice: '{5}', h: '{5} holds', p: 'Usually stays put. When it moves, it moves as a neighbour.' },
@@ -137,7 +138,7 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'lyd', 'iv64', 'ivm64', 'v7shell', 'cad64', 'v:Harmonic Saturation: Even vs Odd'] }] }
     ] },
 
-    { id: 'feeling', t: 'Feeling', layers: [
+    { id: 'feeling', t: 'Feeling', bridge: 'Enough mechanics. What does it feel like?', layers: [
       { tier: 'surface', screens: [
         { k: 'quote', p: 'A question asked in a cathedral, while the echo decides the answer.', words: 'Anticipation, openness, a held breath' }
       ] },
@@ -148,7 +149,7 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['power', 'sus2', 'add9', 'maj', 'min'] }] }
     ] },
 
-    { id: 'why', t: 'Why', layers: [
+    { id: 'why', t: 'Why', bridge: 'Why it feels that way: part physics, part habit.', layers: [
       { tier: 'surface', screens: [
         { k: 'list', h: 'Why it feels that way', items: [
           ['No 3rd', 'Your ear can’t file it as happy or sad.'],
@@ -166,7 +167,7 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['add9', 'maj7close', 'v:Low-Interval Limit', 'v:Logarithmic Nature of Pitch Perception'] }] }
     ] },
 
-    { id: 'world', t: 'In the world', layers: [
+    { id: 'world', t: 'In the world', bridge: 'Where real music uses it.', layers: [
       { tier: 'surface', screens: [
         { k: 'list', h: 'Where you’ll hear it', items: [
           ['Rock and folk', 'Hammered-on inside strummed open chords.'],
@@ -196,7 +197,7 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['v7sus', 'bVII', 'bVI', 'quartal'] }] }
     ] },
 
-    { id: 'production', t: 'In production', layers: [
+    { id: 'production', t: 'In production', bridge: 'How to voice and mix it in your tracks.', layers: [
       { tier: 'surface', screens: [
         { k: 'listen', h: 'Voicings', ex: [{ l: 'Close', seq: ['sus4close'] }, { l: 'Spread', seq: ['sus4spread'] }, { l: 'In 4ths', seq: ['quartal'] }, { l: '{4}/{5}', seq: ['v7sus'] }] },
         { k: 'list', h: 'On guitar', items: [['Dsus4', 'x x 0 2 3 3'], ['Asus4', 'x 0 2 2 3 0'], ['Esus4', '0 2 2 2 0 0']] }
@@ -221,13 +222,13 @@ window.DECK = {
       { tier: 'map', screens: [{ k: 'map', ids: ['quartal', 'v7sus', 'power', 'v:Harmonic Saturation: Even vs Odd', 'v:Haas Effect Stereo Widening and Its Mono Phase Trap'] }] }
     ] },
 
-    { id: 'use', t: 'Use it', layers: [
+    { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 3', p: 'A lo-fi loop with a gap. Pick a chord and hear how the whole phrase changes.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock a bonus chord today.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'sus2', 'v7sus', 'quartal', 'power', 'iv64', 'v:Fourth-Species Counterpoint and Suspensions'] }] }
     ] },
 
-    { id: 'feed', t: 'Ideas', feed: true, layers: [
+    { id: 'feed', t: 'Ideas', bridge: 'Ideas to take into FL Studio.', feed: true, layers: [
       { tier: 'feed', screens: [
         { k: 'prog', h: 'Lo-fi turn', seq: ['ivsus2', 'sus4', 'maj', 'vim7'], groove: 'lofi', p: 'Resolve only on the third chord.' },
         { k: 'prog', h: 'Gospel delay', seq: ['iim7', 'v7sus', 'v7', 'imaj9'], groove: 'rnb', p: 'The sus dominant pushes arrival back a full bar.' },
@@ -294,4 +295,4 @@ window.DECK = {
     v7sus: '7sus4', iv64: 'IV over I', ivm64: 'iv over I', lyd: 'sus♯4', v7shell: 'V7 shell',
     cad64: 'Cadential 6/4', add9: 'add9', maj7close: 'maj7', bVII: '♭VII', bVI: '♭VI'
   }
-};
+});
