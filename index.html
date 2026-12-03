@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chordial">
+<meta name="theme-color" content="#12171c">
+<title>Chordial</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">Chord<i>ial</i></div>
+    <div class="today" id="today">Loading today’s chord…</div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Topics"></nav>
+  <main class="pager" id="pager"></main>
+</div>
+<div class="rail" id="rail" aria-hidden="true"></div>
+<button class="dawbtn" id="dawbtn" type="button">Mini-DAW</button>
+<aside class="sheet" id="sheet" aria-label="Mini-DAW"></aside>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/theory.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/midi.js"></script>
+<script src="content/sus4.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

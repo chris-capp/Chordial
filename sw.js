@@ -1,0 +1,9 @@
+/* Offline cache for the installed app. Bump VERSION on every content update. */
+const VERSION = 'chordial-v1';
+const FILES = ['./', 'index.html', 'css/app.css', 'js/theory.js', 'js/audio.js', 'js/draw.js', 'js/midi.js', 'js/app.js', 'content/sus4.js', 'manifest.webmanifest', 'icon.svg'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('fetch', e => {
+  // network first so updates arrive; cache as the offline fallback
+  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
+});

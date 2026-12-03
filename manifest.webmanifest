@@ -1,0 +1,10 @@
+{
+  "name": "Chordial",
+  "short_name": "Chordial",
+  "description": "One chord a day, explored to the bottom.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#12171c",
+  "theme_color": "#12171c",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
