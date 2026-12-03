@@ -67,27 +67,35 @@
       { tier: 'map', screens: [{ k: 'map', ids: ['sus4', 'vsus4', 'power', 'add9', 'v:Bass as Harmonic Coordinate System', 'v:Low-Interval Limit'] }] }
     ] },
 
-    { id: 'motion', t: 'Motion', bridge: 'Now where it comes from, and where it goes.', layers: [
+    { id: 'motion', t: 'Motion', bridge: 'Now where it goes, and what each move feels like.', layers: [
       { tier: 'surface', screens: [
-        { k: 'list', h: 'Before and after', items: [
-          ['To {1}', '{2} rises a whole tone to {3}.'],
-          ['To {1}m', '{2} rises a semitone to {b3}. A stronger pull.'],
-          ['To {1}5', '{2} falls to {1}. The 9–8.'],
-          ['Stays', 'Often it never resolves at all.']] },
-        { k: 'listen', h: 'Three endings', ex: [{ l: 'Up to major', seq: ['sus2', 'maj'] }, { l: 'Up to minor', seq: ['sus2', 'min'] }, { l: 'Down: 9 to 8', seq: ['add9top', 'majtop'] }] }
+        { k: 'move', h: 'Up into major', ex: [{ l: '{1}sus2, {1}', seq: ['sus2', 'maj'] }],
+          what: '{2} rises a whole tone to {3}.',
+          means: 'A resolution that goes up. Most tense notes fall to settle; this one climbs, so it feels like lifting rather than landing.',
+          feels: 'Gentle brightening, like the sun clearing a hill. Less relief than sus4, more lift.' },
+        { k: 'move', h: 'Up into minor', ex: [{ l: '{1}sus2, {1}m', seq: ['sus2', 'min'] }],
+          what: '{2} rises a semitone to {b3}.',
+          means: 'A semitone is the tightest pull in music, so this resolution is stronger than the one into major.',
+          feels: 'The calm cracks. The loop suddenly turns sad.' }
       ] },
       { tier: 'deep', screens: [
+        { k: 'move', h: 'Down to the root', ex: [{ l: '{1}add9, {1}', seq: ['add9top', 'majtop'] }],
+          what: 'Over a full chord, {2} sits on top as a 9th and steps down to {1}.',
+          means: 'The 9–8 suspension: the colour note drains away and the plain chord is left.',
+          feels: 'Settling into a chair. Quieter and more final.' },
         { k: 'list', h: 'Rising suspensions', items: [
           ['Retardation', 'A suspension that resolves up instead of down.'],
           ['In sus2', '{2} rising to {3} is a retardation.'],
-          ['Why rare', 'Counterpoint expects suspensions to fall. A rise feels gentler.']] },
+          ['Why it’s gentler', 'Counterpoint trained our ears to expect a fall. A rise sounds like an option, not a must.']] },
         { k: 'practice', why: 'In minor keys, {2} to {b3} is a semitone, so sus2 leans much harder there.',
           apply: 'Hold a sus2 under a minor verse, then let {2} rise to {b3} on the chorus downbeat.',
           watch: 'In major, {2} to {3} is a whole tone. Expect a nudge, not a pull.' }
       ] },
       { tier: 'abyss', screens: [
-        { k: 'text', h: 'The 9–8', p: 'Above a full chord, {2} becomes a 9th, and the classic resolution is down to the octave. Same note, other direction.' },
-        { k: 'text', h: 'Two directions', p: 'That makes {2} unusual: it can resolve up to the 3rd or down to the root. Neither pull is strong, which is why it can stay.' }
+        { k: 'move', h: 'Staying put', ex: [{ l: '{1}sus2, {4}sus2, {1}sus2', seq: ['sus2', 'ivsus2', 'sus2'] }],
+          what: 'Many songs never resolve {2} at all.',
+          means: '{2} can go up to the 3rd or down to the root, and neither pull is strong. So the ear accepts sus2 as a place, not a step.',
+          feels: 'Open-ended, like a question nobody needs answered.' }
       ] },
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'madd9', 'add9', 'v:Non-Chord Tone Taxonomy', 'v:Fourth-Species Counterpoint and Suspensions'] }] }
     ] },
@@ -160,7 +168,7 @@
           ['Key of {b3}', 'VI, minor territory.']] },
         { k: 'text', h: 'The Police', p: 'Andy Summers’ riff in “Message in a Bottle” moves root, 5th and 9th shapes around with no 3rd. The song’s mood comes from Sting’s line, not the guitar.',
           link: { l: 'Open in Spotify', u: 'https://open.spotify.com/search/Message%20in%20a%20Bottle%20The%20Police' } },
-        { k: 'listen', h: 'Lydian lift', p: 'Film and game scores lift a major chord over a held bass for wonder. sus2 is the first step.',
+        { k: 'listen', h: 'Lydian lift', p: 'Film and game scores put {2}^ over a held {1} for wonder. Its {#4} is a note the key doesn’t have, so it feels like stepping somewhere magical without leaving home.',
           ex: [{ l: 'Play it', seq: ['sus2', 'lyd', 'sus2', 'lyd'] }] }
       ] },
       { tier: 'map', screens: [{ k: 'map', ids: ['lyd', 'vsus4', 'power', 'b6sus2'] }] }
@@ -206,13 +214,14 @@
   ],
 
   // All single-voice moves by ±1 / ±2 semitones from {1} {2} {5}
+  atlasFrom: ['1@0', '2', '5'],
   atlas: [
     { v: '{2}', mv: 'up 2', to: ['1@0', '3', '5'], n: '{1}', fx: 'Rises into major. A retardation.', star: true },
     { v: '{2}', mv: 'up 1', to: ['1@0', 'b3', '5'], n: '{1}m', fx: 'A semitone into minor. The strongest pull.', star: true },
     { v: '{2}', mv: 'down 2', to: ['1@0', '1@0', '5'], n: '{1}5', fx: 'Falls into the root: the 9–8. A bare 5th.' },
     { v: '{2}', mv: 'down 1', to: ['1@0', 'b2', '5'], n: '{1}sus♭2', fx: 'Phrygian. Dark and tight.' },
     { v: '{5}', mv: 'up 2', to: ['1@0', '2', '6'], n: '{1}6sus2', fx: 'Pentatonic and open. Folk and game music.' },
-    { v: '{5}', mv: 'up 1', to: ['1@0', '2', 'b6'], n: 'Tritone over {1}', fx: '{2} and {b6} form a tritone. Unstable, cinematic.' },
+    { v: '{5}', mv: 'up 1', to: ['1@0', '2', 'b6'], n: 'Tritone over root', fx: '{2} and {b6} form a tritone. Unstable, cinematic.' },
     { v: '{5}', mv: 'down 1', to: ['1@0', '2', 'b5'], n: '{1}sus2♭5', fx: 'Whole-tone colour. Dreamlike.' },
     { v: '{5}', mv: 'down 2', to: ['1@0', '2', '4'], n: '{2}m7/{1}', fx: 'A soft, rootless lean.' },
     { v: '{1}', mv: 'down 1', to: ['7@-1', '2', '5'], n: '{5}/{7}', fx: 'A full major triad appears.', star: true },

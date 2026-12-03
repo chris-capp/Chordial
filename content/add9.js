@@ -66,24 +66,32 @@
       { tier: 'map', screens: [{ k: 'map', ids: ['sus2', 'add2', 'maj9', 'six9', 'v:Low-Interval Limit'] }] }
     ] },
 
-    { id: 'motion', t: 'Motion', bridge: 'Now where it goes, if it goes anywhere.', layers: [
+    { id: 'motion', t: 'Motion', bridge: 'Now where it goes, if it goes anywhere, and what that feels like.', layers: [
       { tier: 'surface', screens: [
-        { k: 'list', h: 'Before and after', items: [
-          ['Stays', 'Usually a destination, not a step.'],
-          ['To {1}', '{2} falls to {1}: the 9–8.'],
-          ['From sus2', '{3} arrives under a held {2}.'],
-          ['To {4}add9', '{2} becomes {6}’s neighbour on the next chord.']] },
-        { k: 'listen', h: 'Two ways to land', ex: [{ l: 'sus2 to add9', seq: ['sus2', 'add9'] }, { l: '9 to 8', seq: ['add9top', 'majtop'] }] }
+        { k: 'move', h: 'Staying put', ex: [{ l: '{1}, then {1}add9', seq: ['maj', 'add9'] }],
+          what: 'Usually nothing moves. add9 is a destination.',
+          means: 'The 9th is colour, not tension, so it has nowhere it needs to go.',
+          feels: 'Home, but nicer. Settled, with a little sparkle.' },
+        { k: 'move', h: 'Arriving from sus2', ex: [{ l: '{1}sus2, {1}add9', seq: ['sus2', 'add9'] }],
+          what: '{2} holds and {3} arrives underneath it.',
+          means: 'The missing verdict arrives: the chord becomes major and keeps its colour.',
+          feels: 'The sun coming out. The float turns warm.' }
       ] },
       { tier: 'deep', screens: [
-        { k: 'text', h: 'A stable dissonance', p: 'In 1700s counterpoint a 9th had to resolve. In pop, jazz and film it is allowed to stay, because {2} sits a 7th above {3}, not a 2nd.' },
+        { k: 'move', h: '9 to 8', ex: [{ l: '{1}add9, {1}', seq: ['add9top', 'majtop'] }],
+          what: '{2} on top steps down to {1}.',
+          means: 'The old counterpoint resolution: the 9th was a suspension and now it settles.',
+          feels: 'A tidy ending, like a full stop after a comma.' },
+        { k: 'text', h: 'A stable dissonance', p: 'In 1700s counterpoint a 9th had to resolve. In pop, jazz and film it can stay, because {2} sits a 7th above {3}, not a 2nd.' },
         { k: 'practice', why: 'Once a 9th stops needing resolution, it becomes colour.',
           apply: 'Put add9 on every chord of a slow loop and keep {2} as a common tone where you can.',
           watch: 'On a dominant chord, {2} adds tension instead. That is a 9 chord, not add9.' }
       ] },
       { tier: 'abyss', screens: [
-        { k: 'text', h: 'Common-tone chains', p: '{1}add9 and {5} share {2}. {1}add9 and {6}m7 share {1}, {3} and {5}. Chains of shared notes make pop loops feel smooth.' },
-        { k: 'listen', h: 'Hear the chain', ex: [{ l: '{1}add9, {5}, {6}m7, {4}add9', seq: ['add9', 'v', 'vim7', 'ivadd9'] }] }
+        { k: 'move', h: 'Common-tone chains', ex: [{ l: '{1}add9, {5}, {6}m7, {4}add9', seq: ['add9', 'v', 'vim7', 'ivadd9'] }],
+          what: '{1}add9 and {5}^ share {2}. {1}add9 and {6}m7 share {1}, {3} and {5}.',
+          means: 'When chords share notes, only one or two voices move at each change.',
+          feels: 'Smooth, like one long chord changing colour instead of four separate chords.' }
       ] },
       { tier: 'map', screens: [{ k: 'map', ids: ['sus2', 'maj', 'v', 'vim7', 'ivadd9', 'v:Fourth-Species Counterpoint and Suspensions'] }] }
     ] },
@@ -194,6 +202,7 @@
   ],
 
   // Single-voice moves by ±1 / ±2 semitones from {1} {3} {5} {2}
+  atlasFrom: ['1@0', '3', '5', '2@1'],
   atlas: [
     { v: '{2}', mv: 'down 2', to: ['1@0', '3', '5', '1@1'], n: '{1}', fx: 'The 9–8. Colour drains to plain major.', star: true },
     { v: '{2}', mv: 'down 1', to: ['1@0', '3', '5', 'b2@1'], n: '{1}add♭9', fx: 'Phrygian bite. Dark and Spanish.' },

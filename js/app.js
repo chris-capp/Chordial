@@ -26,11 +26,12 @@
   const S = {
     keyMode: store.get('keyMode', 'daily'), inst: store.get('inst', 'piano'), mode: store.get('mode', 'strum'),
     strum: store.get('strum', 0.025), groove: store.get('groove', 'lofi'), bpm: store.get('bpm', 0),
-    view: store.get('view', 'roll'), topic: 0, prog: null
+    view: store.get('view', 'roll'), names: store.get('names', 'both'), topic: 0, prog: null
   };
   const K = () => T.KEYS[S.keyMode === 'daily' ? h % 12 : S.keyMode];
-  const F = s => T.fmt(K(), s);
-  const chord = id => { const sp = typeof id === 'string' ? D.chords[id] : id; return { name: F(sp.n), notes: T.voice(K(), sp) }; };
+  const F = (s, ctx) => T.fmt(K(), s, { names: S.names, ctx });
+  const FC = s => F(s, 'chord');
+  const chord = id => { const sp = typeof id === 'string' ? D.chords[id] : id; return { name: FC(sp.n), notes: T.voice(K(), sp) }; };
   const TIER = { surface: 'Surface', deep: 'Deeper', abyss: 'Abyss', map: 'Connections' };
   const feedScreens = () => D.topics.find(t => t.feed).layers[0].screens;
   const headOf = s => ({ hero: '', practice: 'In practice', quote: 'The feeling', map: 'What it connects to', tomorrow: 'Tomorrow' }[s.k] ?? F(s.h || ''));
@@ -50,12 +51,13 @@
   /* ---------- screens ---------- */
   const REG = {}; let rc = 0, mapsSeen = 0;
   const reg = v => { const id = 'r' + (rc++); REG[id] = v; return id; };
-  const plays = (list, id) => `<div class="plays">${list.map((e, i) => `<button class="play" type="button" data-ex="${id}:${i}">${F(e.l)}</button>`).join('')}</div>`;
+  const plays = (list, id) => `<div class="plays">${list.map((e, i) => `<button class="play" type="button" data-ex="${id}:${i}">${FC(e.l)}</button>`).join('')}</div>`;
 
   const SCREEN = {
     hero() {
-      const c = chord(D.hero);
-      return `<div class="chordname">${esc(c.name)}</div>
+      const big = T.fmt(K(), D.name, { names: S.names === 'numerals' ? 'numerals' : 'letters', ctx: 'chord' });
+      const rn = S.names === 'both' ? `<span class="rn">${T.fmt(K(), D.name, { names: 'numerals', ctx: 'chord' })} in ${esc(K().n)}</span>` : '';
+      return `<div class="chordname">${esc(big)}</div>${rn}
         <p class="chordsub">${esc(D.full)}. ${D.formula.split(' ').map(t => F('{' + t + '}')).join(', ')}.</p>
         <div class="fig" id="heroRoll"><svg></svg></div>
         <div class="seg" role="group" aria-label="Playback">${['block', 'strum', 'arp'].map(m => `<button type="button" class="${S.mode === m ? 'on' : ''}" data-mode="${m}">${{ block: 'Block', strum: 'Strum', arp: 'Arpeggio' }[m]}</button>`).join('')}</div>
@@ -65,6 +67,10 @@
     list: s => `<h2>${F(s.h)}</h2><dl>${s.items.map(([a, b]) => `<div><dt>${F(a)}</dt><dd>${F(b)}</dd></div>`).join('')}</dl>`,
     quote: s => `<p class="quote">${F(s.p)}</p><div class="words">${F(s.words)}</div>`,
     practice: s => `<div class="practice"><div><b>Why it matters</b><p>${F(s.why)}</p></div><div><b>How to use it</b><p>${F(s.apply)}</p></div><div><b>Watch out</b><p>${F(s.watch)}</p></div></div>`,
+    move(s) {
+      const id = s.ex ? reg(s.ex) : null;
+      return `<h2>${F(s.h)}</h2>${id ? plays(s.ex, id) : ''}<div class="practice move"><div><b>What happens</b><p>${F(s.what)}</p></div><div><b>What it means</b><p>${F(s.means)}</p></div><div><b>How it feels</b><p>${F(s.feels)}</p></div></div>${id ? `<div class="fig xs" data-fig="${id}"><svg></svg></div>` : ''}`;
+    },
     listen(s) {
       const id = reg(s.ex);
       return `<h2>${F(s.h)}</h2>${s.p ? `<p>${F(s.p)}</p>` : ''}${plays(s.ex, id)}<div class="fig" data-fig="${id}"><svg></svg></div><p class="note" data-note="${id}"></p>`;
@@ -75,11 +81,11 @@
     },
     voice(s) {
       return `<h2>${F(s.h)}</h2><p>${F(s.p)}</p><div class="moves">${D.atlas.map((a, i) => a.v !== s.voice ? '' :
-        `<button class="mv" type="button" data-atlas="${i}"><span class="d">${esc(a.mv)}</span><span class="n ${a.star ? 'star' : ''}">${F(a.n)}</span><span class="f">${F(a.fx)}</span></button>`).join('')}</div>
+        `<button class="mv" type="button" data-atlas="${i}"><span class="d">${esc(a.mv)}</span><span class="n ${a.star ? 'star' : ''}">${FC(a.n)}</span><span class="f">${F(a.fx)}</span></button>`).join('')}</div>
 `;
     },
-    mood: s => `<h2>${F(s.h)}</h2><div class="mood"><span style="left:8px;top:6px">Tense</span><span style="left:8px;bottom:6px">Relaxed</span><span style="right:8px;bottom:6px">Bright</span><span style="right:8px;top:6px">Dark is left</span><div class="dot" style="left:${s.bright * 100}%;top:${(1 - s.tense) * 100}%"></div></div>`,
-    tryit: s => `<h2>${F(s.h)}</h2><p>${F(s.p)}</p><div class="opts">${D.tryit.options.map((o, i) => `<button class="opt" type="button" data-try="${i}">${F(o.l)}</button>`).join('')}<button class="opt" type="button" data-try="stop">Stop</button></div>
+    mood: s => `<h2>${F(s.h)}</h2><div class="mood"><span style="left:50%;top:6px;transform:translateX(-50%)">Tense</span><span style="left:50%;bottom:6px;transform:translateX(-50%)">Relaxed</span><span style="left:8px;top:50%;transform:translateY(-50%)">Dark</span><span style="right:8px;top:50%;transform:translateY(-50%)">Bright</span><div class="dot" style="left:${s.bright * 100}%;top:${(1 - s.tense) * 100}%"></div></div>`,
+    tryit: s => `<h2>${F(s.h)}</h2><p>${F(s.p)}</p><div class="opts">${D.tryit.options.map((o, i) => `<button class="opt" type="button" data-try="${i}">${FC(o.l)}</button>`).join('')}<button class="opt" type="button" data-try="stop">Stop</button></div>
       <div class="fig" data-tryfig><svg></svg></div><p class="note" data-tryfx></p>`,
     quiz: s => `<h2>${F(s.h)}</h2><p class="small">${F(s.p)}</p>${D.quiz.map((q, i) => `<div class="q"><p class="qt">${F(q.q)}</p>${q.audio ? `<div class="plays">${q.audio.map((a, k) => `<button class="play" type="button" data-qa="${i}:${k}">Clip ${'AB'[k]}</button>`).join('')}</div>` : ''}<div class="opts">${q.o.map((o, k) => `<button class="opt" type="button" data-qo="${i}:${k}">${F(o)}</button>`).join('')}</div></div>`).join('')}<div class="result" id="quizResult"></div>`,
     map(s) {
@@ -99,7 +105,7 @@
       const n = nextDeck();
       if (!n) return `<h2>You’re up to date</h2><p>That’s the newest day so far. More are on the way.</p>`;
       const open = isOpen(n);
-      return `<div class="kind">Day ${n.day}</div><h2>Tomorrow: ${esc(T.fmt(K(), n.name))}</h2><p>${F(n.teaser || '')}</p>
+      return `<div class="kind">Day ${n.day}</div><h2>Tomorrow: ${FC(n.name)}</h2><p>${F(n.teaser || '')}</p>
         ${open ? `<button class="opt on" type="button" data-open="${n.id}">Open Day ${n.day} now</button>`
                : `<p class="small">Opens ${esc(fmtDate(dateOf(n.day)))}. Pass today’s check in Use it to open it early.</p>`}`;
     }
@@ -131,7 +137,7 @@
   function drawAll() {
     const c = chord(D.hero);
     const hr = $('#heroRoll svg'); if (hr) Draw.pianoRoll(hr, [c], { names: false });
-    document.querySelectorAll('[data-map]').forEach(f => Draw.map(f.querySelector('svg'), F(D.name), REG[f.dataset.map].map(n => ({ ...n, label: n.short || n.label }))));
+    document.querySelectorAll('[data-map]').forEach(f => Draw.map(f.querySelector('svg'), T.fmt(K(), D.name, { names: S.names === 'letters' ? 'letters' : 'numerals', ctx: 'chord' }), REG[f.dataset.map].map(n => ({ ...n, label: n.short || n.label }))));
     document.querySelectorAll('[data-fig]').forEach(f => Draw.pianoRoll(f.querySelector('svg'), REG[f.dataset.fig][0].seq.map(chord), { lines: true }));
     document.querySelectorAll('[data-feedfig]').forEach(f => Draw.pianoRoll(f.querySelector('svg'), feedScreens()[+f.dataset.feedfig].seq.map(chord), { lines: true }));
     const tf = $('[data-tryfig] svg'); if (tf) Draw.pianoRoll(tf, D.tryit.loop.map(id => id ? chord(id) : { name: '?', notes: [] }), {});
@@ -197,12 +203,12 @@
       scr.querySelectorAll('[data-ex]').forEach(x => x.classList.toggle('on', x === b));
       const svg = scr.querySelector(`[data-fig="${id}"] svg`);
       const note = scr.querySelector(`[data-note="${id}"]`); if (note) note.innerHTML = ex.note ? F(ex.note) : '';
-      playSeq(seq, k => Draw.pianoRoll(svg, seq, { lines: true, active: k }));
+      playSeq(seq, k => svg && Draw.pianoRoll(svg, seq, { lines: true, active: k }));
       return;
     }
     if (d.atlas != null) {
       const a = D.atlas[+d.atlas], scr = b.closest('.scr');
-      const seq = [chord({ n: D.name, d: ['1@0', '4', '5'] }), chord({ n: a.n, d: a.to })];
+      const seq = [chord({ n: D.name, d: D.atlasFrom }), chord({ n: a.n, d: a.to })];
       scr.querySelectorAll('[data-atlas]').forEach(x => x.classList.toggle('on', x === b));
       playSeq(seq); return;
     }
@@ -277,6 +283,7 @@
         <label class="field">Groove<select id="groove">${Object.entries(Audio2.GROOVES).map(([k, v]) => `<option value="${k}" ${S.groove === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
         <label class="field">Key<select id="keysel"><option value="daily" ${S.keyMode === 'daily' ? 'selected' : ''}>Today (${T.KEYS[h % 12].n})</option>${T.KEYS.map((k, i) => `<option value="${i}" ${S.keyMode === i ? 'selected' : ''}>${k.n}</option>`).join('')}</select></label>
         <label class="field">Playback<select id="modesel">${['block', 'strum', 'arp'].map(m => `<option value="${m}" ${S.mode === m ? 'selected' : ''}>${{ block: 'Block', strum: 'Strum', arp: 'Arpeggio' }[m]}</option>`).join('')}</select></label>
+        <label class="field">Chord names<select id="namesel">${[['both', 'Numerals + letters'], ['numerals', 'Numerals'], ['letters', 'Letters']].map(([k, l]) => `<option value="${k}" ${S.names === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field">Strum amount<input id="strum" type="range" min="0" max="0.12" step="0.005" value="${S.strum}"></label>
         <label class="field"><span id="bpmv">Tempo: ${S.bpm ? S.bpm + ' bpm' : 'groove default'}</span><input id="bpm" type="range" min="0" max="170" step="1" value="${S.bpm}"></label>
       </div>
@@ -309,6 +316,7 @@
     if (e.target.id === 'inst') { S.inst = v; store.set('inst', v); playSeq([chord(D.hero)]); }
     if (e.target.id === 'groove') { S.groove = v; store.set('groove', v); if (Audio2.isLooping() && S.prog) startDaw(); }
     if (e.target.id === 'modesel') { S.mode = v; store.set('mode', v); }
+    if (e.target.id === 'namesel') { S.names = v; store.set('names', v); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
     if (e.target.id === 'keysel') { S.keyMode = v === 'daily' ? 'daily' : +v; store.set('keyMode', S.keyMode); Audio2.stopLoop(); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
   });
 

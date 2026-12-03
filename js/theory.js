@@ -66,19 +66,51 @@
   function octaveOf(n) { return Math.round((n.midi - n.acc - NAT[n.li]) / 12) - 1; }
 
   // Replace {deg} tokens with note names in the current key
-  function fmt(key, s) {
+  // Text formatting. Tokens like {4} are scale degrees; a token followed by a chord
+  // suffix ({6}m7, {5}7sus4, {4}/{1}) or marked with ^ ({1}^) is a chord.
+  // opts.names: 'both' (numerals with letters), 'numerals', 'letters'.
+  // opts.ctx: 'prose' (bare token = note) or 'chord' (bare token = chord, e.g. a chord label).
+  const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+  const SYM = d => d.replace(/^bb/, '𝄫').replace(/^b/, '♭').replace(/^#/, '♯');
+  const TOK = /\{(bb|b|#)?(\d{1,2})\}(\^?)((?:\([^)\s]*\)|[^\s,.;:!?()\]|’'“”—–{]|\{(?:bb|b|#)?\d{1,2}\})*)/g;
+  function letterOf(key, deg) {
+    const sp = spell(key, deg);
+    const odd = Math.abs(sp.acc) === 2 || ['F♭', 'C♭', 'E♯', 'B♯'].includes(sp.name);
+    return { name: sp.name, odd, plain: PLAIN[sp.pc] };
+  }
+  function noteText(key, deg, names) {
+    const L = letterOf(key, deg);
+    if (names === 'letters') return L.odd ? `${L.name} (=${L.plain})` : L.name;
+    if (names === 'numerals') return SYM(deg);
+    return `${SYM(deg)} (${L.odd ? L.name + ' =' + L.plain : L.name})`;
+  }
+  function roman(deg, suffix) {
+    const m = deg.match(/^(bb|b|#)?(\d+)$/), acc = m[1] || '', n = (+m[2] - 1) % 7;
+    let num = ROMAN[n], suf = suffix;
+    if (/^m(?!aj)/.test(suf)) { num = num.toLowerCase(); suf = suf.slice(1); }
+    suf = suf.replace(/\{(bb|b|#)?(\d{1,2})\}/g, (x, a, d) => SYM((a || '') + d));
+    return SYM(acc) + num + suf;
+  }
+  function fmt(key, s, opts) {
     if (!s) return '';
-    return String(s).replace(/\{(bb|b|#)?(\d{1,2})\}/g, (m, a, n) => {
+    const names = (opts && opts.names) || 'both', ctx = (opts && opts.ctx) || 'prose';
+    return String(s).replace(TOK, (m, a, n, caret, suffix) => {
       const deg = (a || '') + n;
       if (!DEG[deg]) return m;
-      const sp = spell(key, deg);
-      // keep the theoretically correct spelling, but show the plain key you press next to rare spellings
-      const odd = Math.abs(sp.acc) === 2 || ['F♭', 'C♭', 'E♯', 'B♯'].includes(sp.name);
-      return odd ? `${sp.name} (=${PLAIN[sp.pc]})` : sp.name;
+      const register = /^[0-4]$/.test(suffix);
+      const isChord = !register && (caret || suffix || ctx === 'chord');
+      if (!isChord) {
+        if (register) { const L = letterOf(key, deg); return L.name + suffix; }
+        return noteText(key, deg, names);
+      }
+      const letters = letterOf(key, deg).name + suffix.replace(/\{(bb|b|#)?(\d{1,2})\}/g, (x, b, d) => letterOf(key, (b || '') + d).name);
+      if (names === 'letters') return letters;
+      const r = roman(deg, suffix);
+      return names === 'numerals' ? r : `${r} (${letters})`;
     });
   }
 
   function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  window.Theory = { KEYS, DEG, spell, voice, fmt, rootMidi, octaveOf, midiHz, keyPc };
+  window.Theory = { KEYS, DEG, spell, voice, fmt, roman, rootMidi, octaveOf, midiHz, keyPc };
 })();

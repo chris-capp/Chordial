@@ -166,3 +166,6 @@ a.out{font-family:var(--sans);color:var(--accent-ink);font-weight:600;display:in
 .pbtn:disabled{opacity:.55;cursor:default}
 .scr.abyss .next{color:var(--ink-abyss)}
 .scr.end{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+.rn{display:block;font-family:var(--sans);font-weight:600;font-size:17px;color:var(--accent-ink,var(--accent));margin:-4px 0 6px;letter-spacing:.01em}
+.practice.move{gap:14px;margin-top:6px}.practice.move p{font-size:17px;line-height:1.45}
+.fig.xs svg{height:96px}

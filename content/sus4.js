@@ -24,11 +24,12 @@
     sus2: { n: '{1}sus2', d: ['1@-1', '1', '2', '5'] },
     sus4close: { n: '{1}sus4 close', d: ['1@0', '4', '5'] },
     sus4spread: { n: '{1}sus4 spread', d: ['1@-1', '5@-1', '4'] },
-    quartal: { n: 'Quartal {5} {1} {4}', d: ['5@-1', '1', '4'] },
+    quartal: { n: 'Quartal stack', d: ['5@-1', '1', '4'] },
     power: { n: '{1}5', d: ['1@-1', '5@-1', '1'] },
     v7: { n: '{5}7', d: ['5@-2', '7@-1', '2', '4'] },
     v7shell: { n: '{5}7 shell', d: ['7@-1', '4', '5'] },
     v7sus: { n: '{5}7sus4', d: ['5@-2', '4@-1', '6@-1', '1'] },
+    v: { n: '{5}', d: ['5@-2', '5@-1', '7@-1', '2'] },
     cad64: { n: '{1}/{5}', d: ['5@-2', '1', '3', '5'] },
     iv64: { n: '{4}/{1}', d: ['1@-1', '1', '4', '6'] },
     ivm64: { n: '{4}m/{1}', d: ['1@-1', '1', '4', 'b6'] },
@@ -86,28 +87,37 @@
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'sus2', 'quartal', 'power', 'v:Bass as Harmonic Coordinate System', 'v:Low-Interval Limit'] }] }
     ] },
 
-    { id: 'motion', t: 'Motion', bridge: 'Now where it comes from, and where it goes.', layers: [
+    { id: 'motion', t: 'Motion', bridge: 'Now where it comes from, where it goes, and what each move feels like.', layers: [
       { tier: 'surface', screens: [
-        { k: 'list', h: 'Before and after', items: [
-          ['From {4}/{1}', '{4} is already sounding and is held over.'],
-          ['From {5}', '{4} arrives unprepared. More abrupt.'],
-          ['To {1}', '{4} falls a semitone to {3}.'],
-          ['To {1}m', '{4} falls a whole tone to {b3}.']] },
-        { k: 'listen', h: 'Held over', ex: [{ l: '{4}/{1}, {1}sus4, {1}', seq: ['iv64', 'sus4', 'maj'] }] }
+        { k: 'move', h: 'Into major', ex: [{ l: '{1}sus4, {1}', seq: ['sus4', 'maj'] }],
+          what: '{4} steps down a semitone to {3}. Nothing else moves.',
+          means: 'A resolution: a tense note settles onto a stable one. Your ear was waiting for {3}, and now it has it.',
+          feels: 'A held breath let out. Relief and arrival.' },
+        { k: 'move', h: 'Into minor', ex: [{ l: '{1}sus4, {1}m', seq: ['sus4', 'min'] }],
+          what: '{4} drops a whole tone to {b3}.',
+          means: 'Still a resolution, but the answer is minor. The wait ends somewhere darker than expected.',
+          feels: 'Arrival with a twist, like opening a door onto a dimmer room.' }
       ] },
       { tier: 'deep', screens: [
-        { k: 'list', h: 'The 4–3 suspension', items: [
-          ['Prepare', '{4} is an ordinary note in the chord before.'],
-          ['Hold', 'The chord changes underneath and {4} stays, clashing.'],
-          ['Release', '{4} steps down to {3}.']] },
+        { k: 'move', h: 'Held over', ex: [{ l: '{4}/{1}, {1}sus4, {1}', seq: ['iv64', 'sus4', 'maj'] }],
+          what: '{4} is already sounding in {4}/{1}. The chord changes, {4} stays and clashes, then falls to {3}.',
+          means: 'This is a suspension: prepare, hold, release. The held note is left over from the last chord and has to catch up.',
+          feels: 'A lingering echo, like the last word of a sentence hanging in the air.' },
+        { k: 'move', h: 'Out of nowhere', ex: [{ l: '{5}, {1}sus4, {1}', seq: ['v', 'sus4', 'maj'] }],
+          what: 'From {5}^, {4} appears without being in the chord before.',
+          means: 'Unprepared. The tension is added on purpose, not carried over.',
+          feels: 'More of a jolt. A deliberate pause rather than a natural echo.' },
         { k: 'practice', why: 'This is the fourth-species rule from your Vault, frozen into one chord.',
           apply: 'End a loop on an unresolved sus4. The next downbeat becomes the release.',
           watch: 'Resolving up to {5} sounds like the question was ignored.' }
       ] },
       { tier: 'abyss', screens: [
-        { k: 'text', h: 'The dominant sus', p: '{5}7sus4 is {5}, {1}, {2}, {4}. It already contains {1}, the note it is about to resolve to.' },
-        { k: 'text', h: 'Gospel to fusion', p: 'Voiced as {4}/{5}, it is the gospel and R&B delay. Herbie Hancock’s “Maiden Voyage” treats 7sus4 chords as places to stay.' },
-        { k: 'listen', h: 'Delay the dominant', ex: [{ l: '{2}m7, {5}7sus4, {5}7, {1}maj9', seq: ['iim7', 'v7sus', 'v7', 'imaj9'] }] }
+        { k: 'move', h: 'The dominant sus', ex: [{ l: '{5}7sus4, {1}', seq: ['v7sus', 'maj'] }, { l: '{5}7sus4, {5}7, {1}', seq: ['v7sus', 'v7', 'maj'] }],
+          what: '{5}7sus4 ({5}, {1}, {2}, {4}) sits where {5}7 would, right before home.',
+          means: 'The dominant ({5}7) is the chord that points home: its {7} wants to rise to {1}. The sus version swaps {7} for {1}, so home is already sounding.',
+          feels: 'Seeing home from the end of the street. A softer, warmer pull that can wait or slide straight in.' },
+        { k: 'text', h: 'Gospel to fusion', p: 'Voiced as {4}/{5}, it is the gospel and R&B delay: the band leans on it while the singer holds the last word. Herbie Hancock’s “Maiden Voyage” uses 7sus4 chords as places to stay, so nothing feels like it has to land.' },
+        { k: 'listen', h: 'Delay the dominant', p: 'The sus dominant stretches the moment before home by a whole bar.', ex: [{ l: '{2}m7, {5}7sus4, {5}7, {1}maj9', seq: ['iim7', 'v7sus', 'v7', 'imaj9'], note: '{2}m7 sets up, the sus dominant hovers, {5}7 tightens, {1}maj9 lands.' }] }
       ] },
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'v7sus', 'iv64', 'v:Fourth-Species Counterpoint and Suspensions', 'v:Harmonic Fragility and Tonic Withholding'] }] }
     ] },
@@ -119,9 +129,9 @@
         { k: 'voice', voice: '{1}', h: '{1} changes the chord', p: 'Move the bass and the chord gets a new name.' }
       ] },
       { tier: 'deep', screens: [
-        { k: 'text', h: 'One note, two chords', p: '{4} is also the 7th of {5}7. In both chords it falls to {3}, which is why sus4, {5}7, {1} feels inevitable.' },
+        { k: 'text', h: 'One note, two chords', p: '{4} is also the 7th of {5}7. In both chords it falls to {3}, which is why sus4, {5}7, {1}^ feels inevitable.' },
         { k: 'text', h: 'Pulls go both ways', p: '{7} rises to {1}. {4} falls to {3}, and {b6} falls to {5}. A semitone pulls in either direction.' },
-        { k: 'principle', h: 'A 4th above the bass', p: 'Any exposed 4th creates a rival root. The cadential 6/4 ({1}/{5}) is really {5} with two suspensions on top.',
+        { k: 'principle', h: 'A 4th above the bass', p: 'Any exposed 4th creates a rival root. The cadential 6/4 ({1}/{5}) is really {5}^ with two suspensions on top.',
           ex: [{ l: '{1}/{5}, {5}7, {1}', seq: ['cad64', 'v7', 'maj'] }, { l: '{4}/{5}', seq: ['v7sus'] }], vault: 'Bass as Harmonic Coordinate System' },
         { k: 'principle', h: 'The close-2nd rub', p: 'Notes a 2nd apart, voiced close, rub. The same happens in add9, maj7 and m(add9). Spread them and it stops.',
           ex: [{ l: 'add9 close', seq: ['add9'] }, { l: 'add9 spread', seq: ['add9spread'] }, { l: 'maj7 close', seq: ['maj7close'] }, { l: 'maj7 spread', seq: ['maj7spread'] }], vault: 'Low-Interval Limit' },
@@ -191,7 +201,7 @@
           ['Now', 'Lo-fi, ambient and game music leave it unresolved.']] },
         { k: 'text', h: 'Herbie Hancock', p: '“Maiden Voyage” (1965) is built almost entirely on 7sus4 chords that never resolve. The harmony glides instead of pulling.',
           link: { l: 'Open in Spotify', u: 'https://open.spotify.com/search/Maiden%20Voyage%20Herbie%20Hancock' } },
-        { k: 'listen', h: 'The Mario cadence', p: '♭VI, ♭VII, I: the lift from Super Mario Bros.’ level-clear fanfare. Here a sus4 opens it.',
+        { k: 'listen', h: 'The Mario cadence', p: '{b6}^, {b7}^, {1}^: the lift from Super Mario Bros.’ level-clear fanfare. The bass climbs in whole tones from chords borrowed from minor, so home arrives as a victory. Here a sus4 opens it.',
           ex: [{ l: 'Play it', seq: ['sus4', 'maj', 'bVI', 'bVII', 'maj'] }] }
       ] },
       { tier: 'map', screens: [{ k: 'map', ids: ['v7sus', 'bVII', 'bVI', 'quartal'] }] }
@@ -245,6 +255,7 @@
   ],
 
   // All single-voice moves by ±1 / ±2 semitones from {1} {4} {5}
+  atlasFrom: ['1@0', '4', '5'],
   atlas: [
     { v: '{4}', mv: 'down 1', to: ['1@0', '3', '5'], n: '{1}', fx: 'The classic release into major.', star: true },
     { v: '{4}', mv: 'down 2', to: ['1@0', 'b3', '5'], n: '{1}m', fx: 'A darker release into minor.' },
