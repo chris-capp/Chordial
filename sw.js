@@ -1,6 +1,6 @@
 /* Offline cache for the installed app. Bump VERSION on every content update. */
-const VERSION = 'chordial-v2';
-const FILES = ['./', 'index.html', 'css/app.css', 'js/theory.js', 'js/audio.js', 'js/draw.js', 'js/midi.js', 'js/app.js', 'content/sus4.js', 'content/sus2.js', 'content/add9.js', 'manifest.webmanifest', 'icon.svg'];
+const VERSION = 'chordial-v3';
+const FILES = ['./', 'index.html', 'css/app.css', 'js/theory.js', 'js/audio.js', 'js/draw.js', 'js/midi.js', 'js/app.js', 'content/sus4.js', 'content/sus2.js', 'content/add9.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
