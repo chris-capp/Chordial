@@ -6,14 +6,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chordial">
-<meta name="theme-color" content="#1d2830">
+<meta name="theme-color" content="#14222c">
 <title>Chordial</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -23,6 +23,7 @@
     <div class="tools"><button class="today" id="today" type="button" aria-label="Your days"></button><button class="dawbtn" id="dawbtn" type="button">DAW</button></div>
   </header>
   <nav class="tabs" id="tabs" aria-label="Topics"></nav>
+  <section class="stage" id="stage" aria-label="Keyboard. Tap to hear the chord again."></section>
   <main class="pager" id="pager"></main>
 </div>
 <div class="rail" id="rail" aria-hidden="true"></div>
@@ -34,6 +35,9 @@
 <script src="js/draw.js"></script>
 <script src="js/midi.js"></script>
 <script src="js/glossary.js"></script>
+<script src="js/lesson.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/views.js"></script>
 <script src="content/sus4.js"></script>
 <script src="content/sus2.js"></script>
 <script src="content/add9.js"></script>
@@ -47,6 +51,10 @@
 <script src="content/dim.js"></script>
 <script src="content/aug.js"></script>
 <script src="content/borrowed.js"></script>
+<script src="content/weeks-01.js"></script>
+<script src="content/weeks-07.js"></script>
+<script src="content/weeks-13.js"></script>
+<script src="content/weeks-19.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

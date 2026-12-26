@@ -276,5 +276,8 @@
   }
   function stopLoop() { seq.on = false; if (seq.timer) clearInterval(seq.timer); seq.timer = null; }
 
-  window.Audio2 = { init, playChord, startLoop, stopLoop, INST, GROOVES, level, selfTest, isLooping: () => seq.on };
+  // Change the chords under a running loop without losing the beat
+  function swapLoop(chords) { if (seq.on && seq.chords.length === chords.length) seq.chords.forEach((c, i) => { c.notes = chords[i].notes; c.name = chords[i].name; }); }
+
+  window.Audio2 = { swapLoop, init, playChord, startLoop, stopLoop, INST, GROOVES, level, selfTest, isLooping: () => seq.on };
 })();

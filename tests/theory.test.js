@@ -2,7 +2,7 @@
 global.window = {};
 require('../js/theory.js');
 const fs = require('fs'), path = require('path');
-fs.readdirSync(path.join(__dirname, '../content')).filter(f => f.endsWith('.js')).forEach(f => require('../content/' + f));
+fs.readdirSync(path.join(__dirname, '../content')).filter(f => f.endsWith('.js') && !/^weeks-/.test(f)).forEach(f => require('../content/' + f));
 const T = window.Theory;
 const NAT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const ACC = { '': 0, '♭': -1, '♯': 1, '𝄫': -2, '𝄪': 2 };

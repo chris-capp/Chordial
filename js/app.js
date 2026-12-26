@@ -12,13 +12,17 @@
   const START = new Date(2026, 11, 2); // Day 1 = 2 Dec 2026, local time
   const now = new Date();
   const midnight = x => new Date(x.getFullYear(), x.getMonth(), x.getDate());
-  const dayNum = Math.round((midnight(now) - START) / 864e5) + 1;
+  const RESUME = 24; // Day 15 lands on 26 Dec 2026 (24 days after Day 1), then one a day
+  const since = Math.round((midnight(now) - START) / 864e5);
+  const dayNum = since < RESUME ? Math.min(14, since + 1) : since - RESUME + 15;
   const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-  const dateOf = day => new Date(START.getFullYear(), START.getMonth(), START.getDate() + day - 1);
+  const dateOf = day => new Date(START.getFullYear(), START.getMonth(), START.getDate() + (day < 15 ? day - 1 : RESUME + day - 15));
   const fmtDate = d => d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   const early = () => store.get('early', []);
   const isOpen = d => d.day <= dayNum || early().includes(d.id);
-  let D = DECKS.find(d => d.id === store.get('deck', null) && isOpen(d)) || [...DECKS].reverse().find(d => d.day <= dayNum) || DECKS[0];
+  const saved = store.get('deckOn', '') === todayKey ? store.get('deck', null) : null; // each morning opens on the new day
+  let D = DECKS.find(d => d.id === saved && isOpen(d)) || [...DECKS].reverse().find(d => d.day <= dayNum) || DECKS[0];
+  D = Lesson.compile(D);
   const nextDeck = () => DECKS.find(d => d.day > D.day);
   let h = 0;
   function seed() { h = 0; for (const c of todayKey + D.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; }
@@ -55,19 +59,24 @@
   };
   const chord = id => { const sp = typeof id === 'string' ? D.chords[id] : id; return { name: FP(sp.n, 'chord'), notes: T.voice(K(), sp) }; };
   const TIER = { surface: 'Surface', deep: 'Deeper', abyss: 'Abyss', map: 'Connections' };
-  const feedScreens = () => D.topics.find(t => t.feed).layers[0].screens;
+  const feedScreens = () => D.v2 ? D.progs : D.topics.find(t => t.feed).layers[0].screens;
   const headOf = s => ({ hero: '', practice: 'In practice', quote: 'The feeling', map: 'What it connects to', tomorrow: 'Tomorrow' }[s.k] ?? FP(s.h || ''));
 
   function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
   function unlockAudio() { return Audio2.init(); }
 
-  function playSeq(chords, onEach) {
-    const ctx = unlockAudio(); Audio2.stopLoop(); markLoop(null);
-    const gap = S.mode === 'arp' ? 1.9 : 1.5;
-    chords.forEach((c, i) => {
-      Audio2.playChord(c.notes, { inst: S.inst, mode: S.mode, strum: S.strum, dur: gap + 0.4, when: ctx.currentTime + 0.05 + i * gap });
-      if (onEach) setTimeout(() => onEach(i), i * gap * 1000 + 50);
-    });
+  // Chords are started one at a time, so a new tap replaces whatever was still queued
+  let playing = 0;
+  function playSeq(chords, onEach, o) {
+    unlockAudio(); Audio2.stopLoop(); markLoop(null);
+    const id = ++playing, gap = (o && o.gap) || (S.mode === 'arp' ? 1.9 : 1.5), step = i => {
+      if (id !== playing) return; const c = chords[i];
+      Audio2.playChord(c.notes, { inst: S.inst, mode: S.mode, strum: S.strum, dur: gap + 0.4 });
+      if (D.v2 && !(o && o.blind)) Stage.show(c, { hit: true });
+      if (onEach) onEach(i);
+      if (i + 1 < chords.length) setTimeout(() => step(i + 1), gap * 1000);
+    };
+    step(0);
   }
 
   /* ---------- screens ---------- */
@@ -79,7 +88,9 @@
   const reg = v => { const id = 'r' + (rc++); REG[id] = v; return id; };
   const plays = (list, id) => `<div class="plays">${list.map((e, i) => `<button class="play" type="button" data-ex="${id}:${i}">${FL(e.l)}</button>`).join('')}</div>`;
 
+  Object.assign(window.LessonUI, { F, FB, FP, FL, esc, D: () => D, K, S, T });
   const SCREEN = {
+    ...window.Views,
     hero() {
       const big = T.fmt(K(), D.name, { names: S.names === 'numerals' ? 'numerals' : 'letters', ctx: 'chord' });
       const rn = S.names === 'both' ? `<span class="rn">${T.fmt(K(), D.name, { names: 'numerals', ctx: 'chord' })} in ${esc(K().n)}</span>` : '';
@@ -138,7 +149,7 @@
       const open = isOpen(n);
       return `<div class="kind">Day ${n.day}</div><h2>Tomorrow: ${esc(FP(n.name, 'chord'))}</h2><p>${F(n.teaser || '')}</p>
         ${open ? `<button class="opt on" type="button" data-open="${n.id}">Open Day ${n.day} now</button>`
-               : `<p class="small">Opens ${esc(fmtDate(dateOf(n.day)))}. Pass today’s check in Use it to open it early.</p>`}`;
+               : `<p class="small">Opens ${esc(fmtDate(dateOf(n.day)))}. ${D.v2 ? 'Pass the check above' : 'Pass today’s check in Use it'} to open it early.</p>`}`;
     }
   };
 
@@ -155,15 +166,16 @@
       return `<section class="topic" data-topic="${ti}" aria-label="${esc(t.t)}">${list.map((x, i) => {
         const { s, si, tier } = x, nx = list[i + 1], nt = D.topics[ti + 1];
         const cls = ['scr', tier, s.k === 'hero' ? 'hero' : '', !nx && nt ? 'end' : ''].join(' ');
-        const label = !t.feed && (i === 0 || list[i - 1].tier !== tier) && s.k !== 'hero' ? `<div class="tier">${TIER[tier]}</div>` : '';
+        const label = !D.v2 && !t.feed && (i === 0 || list[i - 1].tier !== tier) && s.k !== 'hero' ? `<div class="tier">${TIER[tier]}</div>` : '';
         let next = '';
         if (nx) next = `<button class="next" type="button" data-goto="${ti}:${i + 1}"><span>${nx.tier !== tier && TIER[nx.tier] ? TIER[nx.tier] : 'Next'}</span>${esc(headOf(nx.s))}</button>`;
         else if (nt) next = `<button class="next nexttopic" type="button" data-tabnext="${ti + 1}"><span>Next topic</span>${esc(nt.t)}<small>${FB(nt.bridge || '')}</small></button>`;
-        return `<article class="${cls}" ${s.k === 'hero' ? 'id="hero"' : ''}><div class="in">${label}${SCREEN[s.k](s, si)}</div>${next}</article>`;
+        return `<article class="${cls}${D.v2 ? ' l' : ''}" ${s.k === 'hero' ? 'id="hero"' : ''}><div class="in">${label}${SCREEN[s.k](s, si)}</div>${next}</article>`;
       }).join('')}</section>`;
     }).join('');
     linkSet = null;
-    requestAnimationFrame(() => { drawAll(); goTopic(S.topic, false); });
+    document.body.classList.toggle('v2', !!D.v2);
+    requestAnimationFrame(() => { if (D.v2) { Stage.setup(Object.entries(D.chords).filter(([k]) => k !== 'old').map(([, c]) => chord(c))); Stage.show(chord(D.hero)); } drawAll(); goTopic(S.topic, false); });
     renderSheet();
   }
 
@@ -206,7 +218,7 @@
     const sec = document.querySelector(`.topic[data-topic="${S.topic}"]`); if (!sec) return;
     const scr = [...sec.querySelectorAll('.scr')];
     let cur = 0; scr.forEach((l, i) => { if (l.offsetTop - sec.scrollTop < sec.clientHeight * 0.5) cur = i; });
-    $('#rail').innerHTML = scr.length > 16 ? '' : scr.map((_, i) => `<span class="${i === cur ? 'on' : ''}"></span>`).join('');
+    $('#rail').innerHTML = D.v2 || scr.length > 16 ? '' : scr.map((_, i) => `<span class="${i === cur ? 'on' : ''}"></span>`).join('');
   }
   $('#pager').addEventListener('scroll', () => {
     const p = $('#pager'), i = Math.round(p.scrollLeft / p.clientWidth);
@@ -232,9 +244,44 @@
   let loopBtn = null;
   function markLoop(btn) { if (loopBtn) loopBtn.classList.remove('on'); loopBtn = btn; if (btn) btn.classList.add('on'); }
   function loop(chords, groove, btn, svg, onChord) {
-    unlockAudio(); markLoop(btn);
+    const id = ++playing; unlockAudio(); markLoop(btn);
     Audio2.startLoop(chords, { groove, inst: S.inst, mode: S.mode, strum: S.strum, bpm: S.bpm || 0,
-      onChord: ci => { if (svg) Draw.pianoRoll(svg, chords, { lines: true, active: ci }); if (onChord) onChord(ci); } });
+      onChord: ci => { if (id !== playing) return; if (D.v2) Stage.show(chords[ci], { hit: true }); if (svg) Draw.pianoRoll(svg, chords, { lines: true, active: ci }); if (onChord) onChord(ci); } });
+  }
+
+  /* ---------- lesson taps ---------- */
+  const seqOf = path => path.split('.').reduce((o, k) => o[k], D.L).seq;
+  function lessonTap(b, d) {
+    const scr = b.closest('.scr');
+    if (d.play) { // play a sequence; its chips light up in turn
+      const chips = b.querySelectorAll('.cn'), seq = seqOf(d.play).map(chord);
+      playSeq(seq, i => chips.forEach((c, k) => c.classList.toggle('on', k === i))); return true;
+    }
+    if (d.view != null) {
+      const v = D.L.views[+d.view], low = D.L.views[+d.view].at, X = chord('X');
+      playSeq(v.seq.map(chord), i => Stage.show(i === 2 ? X : chord(v.seq[i]), { hit: true, split: i === 0 ? 99 : i === 1 ? 0 : low })); return true;
+    }
+    if (d.note != null) { // take a note out and listen to what it was doing
+      b.classList.toggle('off'); const off = [...scr.querySelectorAll('.nrow.off')].map(x => x.dataset.deg), X = chord('X'), notes = X.notes.filter(n => !off.includes(n.deg));
+      if (!notes.length) { b.classList.remove('off'); toast('Leave at least one note.'); return true; }
+      playSeq([{ name: X.name + (off.length ? ', edited' : ''), notes }]); return true;
+    }
+    if (d.scale != null) {
+      unlockAudio(); Audio2.stopLoop(); markLoop(null); const id = ++playing, R = T.rootMidi(K()), r = T.spell(K(), D.L.root).pc, run = [];
+      const pcs = D.L.scale.pcs.map(x => (x + T.keyPc(K())) % 12); let m = R; while (m % 12 !== r) m++; const m0 = m; for (; m <= m0 + 12; m++) if (pcs.includes(m % 12)) run.push(m);
+      const X = chord('X'); Audio2.playChord(X.notes, { inst: S.inst, mode: 'block', dur: run.length * 0.24 + 1, vel: 0.45 }); Stage.show(X, { hit: true }); Stage.scale(pcs);
+      run.forEach((n, i) => setTimeout(() => { if (id !== playing) return; Audio2.playChord([{ midi: n }], { inst: S.inst, mode: 'block', dur: 0.5 }); Stage.ping(n); }, 350 + i * 240)); return true;
+    }
+    if (d.loop) {
+      const which = d.loop === 'plain' ? D.L.dry : D.L.loop, chords = bars(which.seq), row = scr.querySelector('.chain');
+      scr.querySelectorAll('[data-loop]').forEach(x => x.classList.toggle('on', x === b));
+      row.querySelectorAll('.cn').forEach((c, i) => { c.innerHTML = FL(D.chords[which.seq[i]].n); });
+      if (Audio2.isLooping()) Audio2.swapLoop(chords);
+      else loop(chords, D.L.groove, null, null, ci => row.querySelectorAll('.cn').forEach((c, i) => c.classList.toggle('on', i === ci)));
+      return true;
+    }
+    if (d.loopstop != null) { playing++; Audio2.stopLoop(); scr.querySelectorAll('[data-loop],.cn').forEach(x => x.classList.remove('on')); return true; }
+    return false;
   }
   const bars = seq => seq.map(id => ({ ...chord(id), beats: 4 }));
 
@@ -243,7 +290,8 @@
     const b = e.target.closest('button, .mapnode, #hero');
     if (!b) return;
     const d = b.dataset;
-    if (d.mode) { S.mode = d.mode; store.set('mode', S.mode); document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === S.mode)); playHero(); return; }
+    if (D.v2 && lessonTap(b, d)) return;
+    if (d.mode) { S.mode = d.mode; store.set('mode', S.mode); document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === S.mode)); if (D.v2) playSeq([chord('X')]); else playHero(); return; }
     if (d.term) {
       const host = b.closest('p, dd, li') || b.parentElement, open = host.nextElementSibling && host.nextElementSibling.dataset.def === d.term;
       b.closest('.scr').querySelectorAll('[data-def]').forEach(x => x.remove());
@@ -278,7 +326,7 @@
       loop(bars(D.tryit.loop.map(id => id || o.k)), 'lofi', b, $('[data-tryfig] svg'));
       $('[data-tryfx]').innerHTML = F(o.fx); return;
     }
-    if (d.qa) { const [i, k] = d.qa.split(':'); playSeq(D.quiz[+i].audio[+k].map(chord)); return; }
+    if (d.qa) { const [i, k] = d.qa.split(':'); if (D.v2) Stage.show({ name: `Clip ${'AB'[k]}: ears only`, notes: [] }); playSeq(D.quiz[+i].audio[+k].map(chord), null, { blind: true }); return; }
     if (d.qo) {
       const [i, k] = d.qo.split(':').map(Number), q = D.quiz[i], box = b.closest('.q');
       box.querySelectorAll('[data-qo]').forEach(x => x.classList.remove('ok', 'no'));
@@ -286,13 +334,13 @@
       if (quizScore[i] == null) quizScore[i] = k === q.a;
       const right = Object.values(quizScore).filter(Boolean).length;
       if (Object.keys(quizScore).length === D.quiz.length) {
-        const pass = right >= 2; store.set('mastered.' + D.id, pass);
+        const all = D.quiz.length, pass = right >= all - 1; store.set('mastered.' + D.id, pass);
         const n = nextDeck(), used = store.get('extras.' + todayKey, 0);
-        let msg = `${right} of 3. This chord comes back in your next review.`;
-        if (pass && n && isOpen(n)) msg = `${right} of 3. Day ${n.day} is already open.`;
-        else if (pass && n && used < 2) { store.set('early', [...early(), n.id]); store.set('extras.' + todayKey, used + 1); msg = `${right} of 3. Day ${n.day} unlocked early.`; }
-        else if (pass && n) msg = `${right} of 3. You’ve used today’s two early unlocks.`;
-        else if (pass) msg = `${right} of 3. Mastered.`;
+        let msg = `${right} of ${all}. Listen again and come back to it.`;
+        if (pass && n && isOpen(n)) msg = `${right} of ${all}. Day ${n.day} is already open.`;
+        else if (pass && n && used < 2) { store.set('early', [...early(), n.id]); store.set('extras.' + todayKey, used + 1); msg = `${right} of ${all}. Day ${n.day} unlocked early.`; }
+        else if (pass && n) msg = `${right} of ${all}. You’ve used today’s two early unlocks.`;
+        else if (pass) msg = `${right} of ${all}. Mastered.`;
         $('#quizResult').innerHTML = esc(msg) + (pass && n && isOpen(n) ? ` <button class="opt" type="button" data-open="${n.id}">Open Day ${n.day}</button>` : '');
       }
       return;
@@ -318,10 +366,12 @@
   const fileName = name => `chordial-${D.id}-${String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${K().n.replace('♭', 'b').replace('♯', 's')}.mid`;
   const midiBlob = (chords, name) => Midi.build(chords, S.bpm || 90, 'Chordial ' + name);
   function exportMidi(chords, name) {
-    const url = URL.createObjectURL(midiBlob(chords, name));
+    const file = new File([midiBlob(chords, name)], fileName(name), { type: 'audio/midi' });
+    if (/iPhone|iPad/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; } // share sheet: AirDrop to the Mac
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a'); a.href = url; a.download = fileName(name);
     document.body.appendChild(a);
-    try { a.click(); toast('MIDI exported. On iPhone, AirDrop it to your Mac.'); } catch (err) { toast('Export works in the installed app.'); }
+    try { a.click(); toast('MIDI exported.'); } catch (err) { toast('Export works in the installed app.'); }
     a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
   document.addEventListener('dragstart', e => {
@@ -333,7 +383,7 @@
   });
 
   /* ---------- mini-DAW ---------- */
-  const dawProgs = () => [{ h: 'This chord', seq: [D.id, 'maj'] }, ...feedScreens().filter(s => s.k === 'prog')];
+  const dawProgs = () => D.v2 ? D.progs : [{ h: 'This chord', seq: [D.id, 'maj'] }, ...feedScreens().filter(s => s.k === 'prog')];
   function renderSheet() {
     const progs = dawProgs();
     $('#sheet').innerHTML = `<div class="grab"></div>
@@ -377,22 +427,25 @@
     if (e.target.id === 'groove') { S.groove = v; store.set('groove', v); if (Audio2.isLooping() && S.prog) startDaw(); }
     if (e.target.id === 'modesel') { S.mode = v; store.set('mode', v); }
     if (e.target.id === 'namesel') { S.names = v; store.set('names', v); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
-    if (e.target.id === 'keysel') { S.keyMode = v === 'daily' ? 'daily' : +v; store.set('keyMode', S.keyMode); Audio2.stopLoop(); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
+    if (e.target.id === 'keysel') { S.keyMode = v === 'daily' ? 'daily' : +v; store.set('keyMode', S.keyMode); playing++; Audio2.stopLoop(); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
   });
 
   /* ---------- days ---------- */
   function openDeck(id) {
     const n = DECKS.find(x => x.id === id); if (!n || !isOpen(n)) return;
-    Audio2.stopLoop(); D = n; store.set('deck', id); seed(); S.topic = 0; S.prog = null; quizScore = {};
+    playing++; Audio2.stopLoop(); D = Lesson.compile(n); // playing++ drops chords still queued from the last lesson store.set('deck', id); store.set('deckOn', todayKey); seed(); S.topic = 0; S.prog = null; quizScore = {};
     $('#days').classList.remove('open'); $('#sheet').classList.remove('open');
     render(); document.querySelectorAll('.topic').forEach(t => { t.scrollTop = 0; });
   }
   function renderDays() {
+    const row = d => {
+      const open = isOpen(d), nm = d.lesson ? FP(d.name, 'chord') : '';
+      return `<button class="pbtn ${d.id === D.id ? 'on' : ''}" type="button" ${open ? `data-open="${d.id}"` : 'disabled'}><span>${d.day}. ${esc(FP(d.full))}${nm ? ` <i>${esc(nm)}</i>` : ''}</span><small>${open ? (store.get('mastered.' + d.id, false) ? 'Mastered' : d.day === dayNum ? 'Today' : 'Open') : esc(fmtDate(dateOf(d.day)))}</small></button>`;
+    };
+    const cur = D.week || 0, groups = [{ week: 0, theme: 'Foundations', about: 'The first two weeks.' }, ...WEEKS];
     $('#days').innerHTML = `<div class="grab"></div><div class="sheethead"><b>Your days</b><button class="close" type="button" data-closedays>Close</button></div>
-      <div class="progs">${DECKS.map(d => {
-        const open = isOpen(d), name = esc(T.fmt(T.KEYS[0], d.name).replace(/^C/, '') || d.name);
-        return `<button class="pbtn ${d.id === D.id ? 'on' : ''}" type="button" ${open ? `data-open="${d.id}"` : 'disabled'}><span>Day ${d.day}: ${esc(d.full)}</span><small>${open ? (store.get('mastered.' + d.id, false) ? 'Mastered' : d.day === dayNum ? 'Today' : 'Open') : 'Opens ' + esc(fmtDate(dateOf(d.day)))}</small></button>`;
-      }).join('')}</div>`;
+      ${groups.map(g => { const ds = DECKS.filter(d => (d.week || 0) === g.week); const done = ds.filter(d => store.get('mastered.' + d.id, false)).length;
+        return `<details class="wk" ${g.week === cur ? 'open' : ''}><summary><b>${g.week ? `Week ${g.week}: ` : ''}${esc(g.theme)}</b><small>${done ? `${done} of ${ds.length} mastered` : `Days ${ds[0].day} to ${ds[ds.length - 1].day}`}</small></summary><p>${esc(FP(g.about))}</p><div class="progs">${ds.map(row).join('')}</div></details>`; }).join('')}`;
   }
   // iOS only starts audio inside a user gesture: warm it up on the first touch anywhere.
   document.addEventListener('pointerdown', () => Audio2.init(), { once: true, capture: true });
@@ -401,7 +454,9 @@
   $('#days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.closedays != null) $('#days').classList.remove('open'); if (b.dataset.open) openDeck(b.dataset.open); });
   $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDeck(b.dataset.open); });
 
-  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { drawAll(); goTopic(S.topic, false); }, 150); });
+  $('#stage').addEventListener('click', () => { const c = Stage.current(); if (c && c.notes.length) playSeq([c]); });
+
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (D.v2) Stage.redraw(); drawAll(); goTopic(S.topic, false); }, 150); });
   render();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

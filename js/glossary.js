@@ -3,6 +3,25 @@
    show: chords (degree lists) drawn on a keyboard and played when the term opens.
    match: words in the text that open this term (first use in each topic is linked). */
 window.GLOSSARY = {
+  "upper structure": { h: "Upper structure", p: "A simple triad played on top of another chord. You think of an easy shape; the ear hears a rich one.", match: ["upper structures", "upper structure", "upper triad"] },
+  "polychord": { h: "Polychord", p: "Two complete chords sounding at once, one above the other.", match: ["polychords", "polychord"] },
+  "altered": { h: "Altered", p: "A dominant chord whose 5th or 9th has been moved up or down by one key.", match: ["altered dominant", "altered scale", "altered"] },
+  "substitute": { h: "Substitute", p: "A different chord that can do the same job, usually because it shares the important notes.", match: ["tritone substitute", "tritone sub", "substitutes", "substitute"] },
+  "secondary dominant": { h: "Secondary dominant", p: "A chord that pulls to something other than home, as {5}7 pulls to {1}.", match: ["secondary dominants", "secondary dominant"] },
+  "mediant": { h: "Mediant", p: "A chord whose root is a third away from home.", match: ["chromatic mediants", "chromatic mediant", "mediants", "mediant"] },
+  "guide tones": { h: "Guide tones", p: "The 3rd and 7th of each chord. Follow just those two and you hear the whole progression.", match: ["guide tones", "guide tone"] },
+  "rootless": { h: "Rootless voicing", p: "A chord with its root left out, because the bass is already playing it.", match: ["rootless"] },
+  "cluster": { h: "Cluster", p: "Notes right next to each other, played together.", match: ["clusters", "cluster"] },
+  "planing": { h: "Planing", p: "Sliding one chord shape around without changing it.", match: ["planing", "constant structure"] },
+  "modulation": { h: "Modulation", p: "Moving to a new key, so that a different note becomes home.", match: ["modulation", "modulating"] },
+  "pivot chord": { h: "Pivot chord", p: "A chord that belongs to two keys, used to slip from one to the other.", match: ["pivot chord", "pivot"] },
+  "passing chord": { h: "Passing chord", p: "A short chord whose only purpose is to join two others.", match: ["passing chords", "passing chord"] },
+  "dorian": { h: "Dorian", p: "Minor with a raised 6th, {6}. Darker than major, brighter than natural minor.", match: ["Dorian"] },
+  "mixolydian": { h: "Mixolydian", p: "Major with a lowered 7th, {b7}.", match: ["Mixolydian"] },
+  "melodic minor": { h: "Melodic minor", p: "Minor with {6} and {7} both raised. Only the 3rd is minor.", match: ["melodic minor"] },
+  "hexatonic": { h: "Hexatonic", p: "A six-note scale. Here: semitone, minor 3rd, semitone, minor 3rd…", match: ["hexatonic"] },
+  "arpeggio": { h: "Arpeggio", p: "The notes of a chord played one after another.", match: ["arpeggiate", "arpeggio"] },
+
   semitone: { h: 'Semitone', p: 'The smallest step on a piano: from one key to the very next one, black or white. {3} to {4} is a semitone.', show: [['3@0'], ['4@0']], match: ['semitones', 'semitone'] },
   'whole tone': { h: 'Whole tone', p: 'Two semitones: skip one key. {1} to {2} is a whole tone.', show: [['1@0'], ['2@0']], match: ['whole tones', 'whole tone'] },
   third: { h: 'The 3rd', p: 'The note two steps up the scale from the root. It decides the mood: {3} makes major (bright), {b3} makes minor (dark).', show: [['1@0', '3'], ['1@0', 'b3']], match: ['3rds', '3rd'] },

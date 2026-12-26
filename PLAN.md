@@ -37,3 +37,12 @@ One chord or concept per day, explored to absurd depth, for a producer (FL Studi
 - [x] Hosting: GitHub Pages from main (https://chris-capp.github.io/chordial/)
 - [ ] Push notifications
 - [ ] Sampled instruments to replace synthesized ones
+
+## Version 5: the daily lesson (from Day 15)
+
+- **Schedule:** Day 15 = 26 Dec 2026, then one a day to Day 182 (11 June 2027). Days 2–14 keep the older topic format.
+- **Pages:** Hear, Inside, Moves, Views, Use, Check. One keyboard ("the stage", `js/stage.js`) stays on screen and its lights glide between chords.
+- **Lessons are rows**, compiled by `js/lesson.js`: `[id, chord, full name, voicing, scale, feel, why, moves, views, steps, loop, groove, plain version, display name?]`. `X` in a progression means today's chord. Voicings are chord roles from the bass up; a leading `^` lifts the lowest note an octave.
+- **Files:** `content/weeks-01.js` (Weeks 1–6), `weeks-07.js` (7–12), `weeks-13.js` (13–18), `weeks-19.js` (19–24).
+- **Checks:** `node tests/lesson.test.js` (names against voicings, scales, loops, spelling in 12 keys) and `node tests/theory.test.js`. Rows with a display name skip the name check, so read those by eye.
+- After any change, bump `VERSION` in `sw.js` and push to both `main` and `gh-pages`.
