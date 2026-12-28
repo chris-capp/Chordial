@@ -46,3 +46,9 @@ One chord or concept per day, explored to absurd depth, for a producer (FL Studi
 - **Files:** `content/weeks-01.js` (Weeks 1–6), `weeks-07.js` (7–12), `weeks-13.js` (13–18), `weeks-19.js` (19–24).
 - **Checks:** `node tests/lesson.test.js` (names against voicings, scales, loops, spelling in 12 keys) and `node tests/theory.test.js`. Rows with a display name skip the name check, so read those by eye.
 - After any change, bump `VERSION` in `sw.js` and push to both `main` and `gh-pages`.
+
+## Version 6: Build, and deeper mechanics
+
+- **Build** (`js/build.js`) is a deck with its own pages: Make, Notes, Moves, Next, Saved. Progressions and the current draft live in `localStorage` only.
+- **`js/mech.js`** does all the analysis (tones, friction, root move, voices, tension, expectation) for Build and for the lessons’ Inside and Moves pages. Reasons are checked against the real notes; `node tests/build.test.js` covers every type on every root.
+- **Convention:** plain numbers count from the chord’s root; Roman numerals count from the key. Tap the label on the keyboard to switch.

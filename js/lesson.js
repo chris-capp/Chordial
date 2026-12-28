@@ -78,7 +78,7 @@
   }
   // Supporting chord: bass low, upper notes placed to move as little as possible from `prev`
   function lead(c, prev) {
-    let rs = roles(c.suf).map(r => ({ role: r, deg: degOf(c.root, r) }));
+    let rs = (c.roles || roles(c.suf)).map(r => ({ role: r, deg: degOf(c.root, r) }));
     const bassDeg = c.bass || c.root;
     if (rs.length > 5) rs = rs.filter(x => x.role !== '5');
     let up = rs.filter(x => semiOf(x.deg) !== semiOf(bassDeg)); if (up.length < 3) up = rs;
@@ -96,7 +96,7 @@
       });
     }
     let b = bassMidi(bassDeg); if (b >= best.v[0].midi) b -= 12;
-    return [{ deg: bassDeg, midi: b, role: '' }, ...best.v];
+    return [{ deg: bassDeg, midi: b, role: c.bass ? '' : '1' }, ...best.v];
   }
 
   /* ---------- plain-language jobs ---------- */
@@ -127,7 +127,7 @@
     if (cache[L.i]) return cache[L.i];
     const X = parse(L.n), notes = stack(X.root, L.v.split(' ')), chords = {};
     const label = L.N || X.label.replace(/\^$/, '');
-    const spec = (n, v) => ({ n, d: v.map(x => tok(x.deg, x.midi)), r: v.map(x => x.role || '') });
+    const spec = (n, v, c) => ({ n, d: v.map(x => tok(x.deg, x.midi)), r: v.map(x => x.role || ''), root: (c || X).root, bass: (c || X).bass });
     chords[L.i] = chords.X = spec(label, notes);
     let pn = 0;
     const prog = (str, swap) => {
@@ -136,7 +136,7 @@
       v[at] = cs[at] ? lead(cs[at], notes) : notes;
       for (let i = at + 1; i < cs.length; i++) v[i] = cs[i] ? lead(cs[i], v[i - 1]) : notes;
       for (let i = at - 1; i >= 0; i--) v[i] = cs[i] ? lead(cs[i], v[i + 1]) : notes;
-      return { seq: v.map((x, i) => { const k = `${id}_${i}`; chords[k] = spec(cs[i] ? cs[i].label.replace(/\^$/, '') : label, x); return k; }), v, at, names: cs.map(c => c ? c.label : label) };
+      return { seq: v.map((x, i) => { const k = `${id}_${i}`; chords[k] = spec(cs[i] ? cs[i].label.replace(/\^$/, '') : label, x, cs[i]); return k; }), v, at, names: cs.map(c => c ? c.label : label) };
     };
     const plain = prog('X', L.x), plainName = parse(L.x).label;
     chords.maj = chords[plain.seq[0]];
@@ -155,7 +155,7 @@
       hero: chords.X, chords, topics: [
         ['hear', 'Hear'], ['inside', 'Inside'], ['moves', 'Moves'], ['views', 'Views'], ['use', 'Use'], ['check', 'Check']
       ].map(([id, t]) => ({ id, t, layers: [{ tier: 'surface', screens: [{ k: 'l_' + id }] }] })),
-      L: { feel: L.feel, why: L.why, plain: { seq: plain.seq, name: plainName }, rows, self: { seq: ['X'] }, ab: { seq: [plain.seq[0], 'X'] }, inside: inside(notes), go, views, use: L.u, loop, dry, groove: L.b, scale, root: X.root },
+      L: { feel: L.feel, why: L.why, plain: { seq: plain.seq, name: plainName }, rows, src: { x: L.n, v: L.v, N: L.N, loop: L.p, go: L.g.map(g => g[0]) }, self: { seq: ['X'] }, ab: { seq: [plain.seq[0], 'X'] }, inside: inside(notes), go, views, use: L.u, loop, dry, groove: L.b, scale, root: X.root },
       progs: [{ h: 'Today’s loop', seq: loop.seq }, ...go.map((m, i) => ({ h: `Move ${i + 1}`, seq: m.seq }))],
       quiz: quiz(L, { label, rows, go, plain, chords, sc }), atlas: [], rel: {}, vault: {}, nodes: {}
     });
@@ -189,7 +189,7 @@
       (window.DECKS = window.DECKS || []).push(lite);
     });
   };
-  window.Lesson = { compile: d => (d.lesson ? compile(d.lesson) : d), parse, roles, stack, ROLE, SCALES, semiOf };
+  window.Lesson = { compile: d => (d.lesson ? compile(d.lesson) : d), parse, roles, stack, lead, tok, degOf, bassMidi, ROLE_NAME, ROLE_JOB, ROLE, SCALES, semiOf };
 })();
 /* Row format used by content/weeks-*.js:
    [id, chord, full name, voicing, scale, feel, why, [[progression, text]…], [[view, text, split?]…], [steps…], loop, groove, plain version, display name?] */

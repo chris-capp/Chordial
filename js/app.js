@@ -32,7 +32,7 @@
     strum: store.get('strum', 0.025), groove: store.get('groove', 'lofi'), bpm: store.get('bpm', 0),
     view: store.get('view', 'roll'), names: store.get('names', 'both'), topic: 0, prog: null
   };
-  const K = () => T.KEYS[S.keyMode === 'daily' ? h % 12 : S.keyMode];
+  const K = () => T.KEYS[D.build ? Build.state.key : S.keyMode === 'daily' ? h % 12 : S.keyMode];
   // Text: F = prose with note/chord chips and tappable terms; FP = plain text; FL = button label
   const TERM = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
   // First use of a glossary word in each topic becomes a tappable term (only while rendering).
@@ -57,7 +57,7 @@
     if (S.names !== 'both' || !/\{/.test(s)) return main;
     return `${main}<small class="rn">${esc(T.fmt(K(), s, { names: 'numerals', ctx: 'chord' }))}</small>`;
   };
-  const chord = id => { const sp = typeof id === 'string' ? D.chords[id] : id; return { name: FP(sp.n, 'chord'), notes: T.voice(K(), sp) }; };
+  const chord = id => { const sp = typeof id === 'string' ? D.chords[id] : id; return { name: FP(sp.n, 'chord'), rn: S.names === 'both' && /\{/.test(sp.n) ? T.fmt(K(), sp.n, { names: 'numerals', ctx: 'chord' }) : '', beats: sp.t || 4, notes: T.voice(K(), sp) }; };
   const TIER = { surface: 'Surface', deep: 'Deeper', abyss: 'Abyss', map: 'Connections' };
   const feedScreens = () => D.v2 ? D.progs : D.topics.find(t => t.feed).layers[0].screens;
   const headOf = s => ({ hero: '', practice: 'In practice', quote: 'The feeling', map: 'What it connects to', tomorrow: 'Tomorrow' }[s.k] ?? FP(s.h || ''));
@@ -155,7 +155,8 @@
 
   function render() {
     rc = 0; for (const k in REG) delete REG[k];
-    $('#today').textContent = `Day ${D.day}, in ${K().n}`;
+    $('#today').textContent = D.build ? `In ${K().n}` : `Day ${D.day}, in ${K().n}`;
+    $('#buildbtn').textContent = D.build ? 'Lesson' : 'Build'; $('#buildbtn').classList.toggle('on', !!D.build);
     renderDays();
     $('#tabs').innerHTML = D.topics.map((t, i) => `<button class="tab ${i === S.topic ? 'on' : ''}" type="button" data-tab="${i}">${esc(t.t)}</button>`).join('');
     mapsSeen = 0;
@@ -283,14 +284,16 @@
     if (d.loopstop != null) { playing++; Audio2.stopLoop(); scr.querySelectorAll('[data-loop],.cn').forEach(x => x.classList.remove('on')); return true; }
     return false;
   }
-  const bars = seq => seq.map(id => ({ ...chord(id), beats: 4 }));
+  const bars = seq => seq.map(chord);
 
   let quizScore = {};
   document.getElementById('pager').addEventListener('click', e => {
     const b = e.target.closest('button, .mapnode, #hero');
     if (!b) return;
     const d = b.dataset;
-    if (D.v2 && lessonTap(b, d)) return;
+    if (d.b != null) { e.preventDefault(); Build.tap(d.b); return; }
+    if (d.build) { const [str, name] = d.build.split('|'); enterBuild(() => Build.fromLesson(str, D.L.src, T.KEYS.indexOf(K()), name)); return; }
+    if (D.v2 && !D.build && lessonTap(b, d)) return;
     if (d.mode) { S.mode = d.mode; store.set('mode', S.mode); document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === S.mode)); if (D.v2) playSeq([chord('X')]); else playHero(); return; }
     if (d.term) {
       const host = b.closest('p, dd, li') || b.parentElement, open = host.nextElementSibling && host.nextElementSibling.dataset.def === d.term;
@@ -347,7 +350,7 @@
     }
     if (d.feed != null) { const s = feedScreens()[+d.feed]; loop(bars(s.seq), s.groove, b, b.closest('.scr').querySelector('[data-feedfig] svg')); return; }
     if (d.feedstop != null) { Audio2.stopLoop(); markLoop(null); return; }
-    if (d.midi != null) { const s = feedScreens()[+d.midi]; exportMidi(bars(s.seq), s.h); return; }
+    if (d.midi != null) { const s = feedScreens()[+d.midi]; exportMidi(bars(s.seq), D.build && Build.state.name || s.h); return; }
     if (b.classList.contains('mapnode')) {
       const fig = b.closest('[data-map]'), n = REG[fig.dataset.map][+b.dataset.i], rel = document.querySelector(`[data-rel="${fig.dataset.map}"]`);
       if (n.kind === 'vault') { rel.innerHTML = `<b>${esc(n.label)}</b><br>${F(D.vault[n.label] || '')}`; return; }
@@ -391,7 +394,7 @@
       <div class="fields">
         <label class="field">Sound<select id="inst">${Object.entries(Audio2.INST).map(([k, v]) => `<option value="${k}" ${S.inst === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
         <label class="field">Groove<select id="groove">${Object.entries(Audio2.GROOVES).map(([k, v]) => `<option value="${k}" ${S.groove === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
-        <label class="field">Key<select id="keysel"><option value="daily" ${S.keyMode === 'daily' ? 'selected' : ''}>Today (${T.KEYS[h % 12].n})</option>${T.KEYS.map((k, i) => `<option value="${i}" ${S.keyMode === i ? 'selected' : ''}>${k.n}</option>`).join('')}</select></label>
+        <label class="field">Key<select id="keysel">${D.build ? '' : `<option value="daily" ${S.keyMode === 'daily' ? 'selected' : ''}>Today (${T.KEYS[h % 12].n})</option>`}${T.KEYS.map((k, i) => `<option value="${i}" ${(D.build ? Build.state.key : S.keyMode) === i ? 'selected' : ''}>${k.n}</option>`).join('')}</select></label>
         <label class="field">Playback<select id="modesel">${['block', 'strum', 'arp'].map(m => `<option value="${m}" ${S.mode === m ? 'selected' : ''}>${{ block: 'Block', strum: 'Strum', arp: 'Arpeggio' }[m]}</option>`).join('')}</select></label>
         <label class="field">Chord names<select id="namesel">${[['both', 'Numerals + letters'], ['numerals', 'Numerals'], ['letters', 'Letters']].map(([k, l]) => `<option value="${k}" ${S.names === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field">Strum amount<input id="strum" type="range" min="0" max="0.12" step="0.005" value="${S.strum}"></label>
@@ -427,13 +430,59 @@
     if (e.target.id === 'groove') { S.groove = v; store.set('groove', v); if (Audio2.isLooping() && S.prog) startDaw(); }
     if (e.target.id === 'modesel') { S.mode = v; store.set('mode', v); }
     if (e.target.id === 'namesel') { S.names = v; store.set('names', v); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
+    if (e.target.id === 'keysel' && D.build) { Build.select('key', v); return; }
     if (e.target.id === 'keysel') { S.keyMode = v === 'daily' ? 'daily' : +v; store.set('keyMode', S.keyMode); playing++; Audio2.stopLoop(); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
   });
+
+  /* ---------- build ---------- */
+  function markPlaying(i) { document.querySelectorAll('.track').forEach(t => t.querySelectorAll('[data-b^="at:"]').forEach((c, k) => c.classList.toggle('now', k === i))); }
+  let loopShape = '';
+  const shapeOf = () => D.progs[0].seq.map(id => D.chords[id].t).join(), progBars = () => bars(D.progs[0].seq);
+  function startBuildLoop(groove) { loopShape = shapeOf(); loop(progBars(), groove, null, null, markPlaying); }
+  Build.host({
+    store, toast,
+    play: ids => { playSeq(ids.map(chord), i => markPlaying(+ids[i].slice(1))); refreshBuild(); },
+    playSpecs: sp => { const c = sp.map(chord); Stage.fit(c); playSeq(c); refreshBuild(); },
+    loop: groove => { if (Audio2.isLooping()) { playing++; Audio2.stopLoop(); markPlaying(-1); } else startBuildLoop(groove); refreshBuild(); },
+    regroove: groove => { if (Audio2.isLooping()) startBuildLoop(groove); },
+    // After an edit: swap the notes under a running loop, or restart it if its length changed
+    changed: id => {
+      if (Audio2.isLooping()) { if (loopShape === shapeOf()) Audio2.swapLoop(progBars()); else startBuildLoop(Build.state.groove); }
+      else if (id) playSeq([chord(id)]); else Stage.show(chord(D.hero));
+    },
+    refresh: refreshBuild, go: i => goTopic(i, true)
+  });
+  // Redraw the pages in place, keeping scroll, focus and open sections
+  function refreshBuild() {
+    if (!D.build) return;
+    $('#today').textContent = `In ${K().n}`; S.prog = null; renderSheet();
+    const act = document.activeElement, key = act && act.dataset ? (act.dataset.b ? `[data-b="${act.dataset.b}"]` : act.dataset.bs ? `[data-bs="${act.dataset.bs}"]` : '') : '';
+    D.topics.forEach((t, i) => {
+      const sec = document.querySelector(`.topic[data-topic="${i}"]`), box = sec.querySelector('.in'), top = sec.scrollTop, side = [...box.querySelectorAll('.track,.cats')].map(x => x.scrollLeft), open = [...box.querySelectorAll('details')].map(x => x.open);
+      const typed = box.querySelector('[data-bname]'), val = typed && typed.value;
+      linkSet = null; box.innerHTML = SCREEN[t.layers[0].screens[0].k]();
+      box.querySelectorAll('.track,.cats').forEach((x, k) => { x.scrollLeft = side[k] || 0; }); const ds = box.querySelectorAll('details'); if (ds.length === open.length) ds.forEach((x, k) => { x.open = open[k]; });
+      const nt = box.querySelector('[data-bname]'); if (nt && val && !nt.value) nt.value = val;
+      sec.scrollTop = top;
+    });
+    if (key) { const f = document.querySelector(`.topic[data-topic="${S.topic}"] ${key}`); if (f) f.focus({ preventScroll: true }); }
+    document.querySelectorAll('.track').forEach(t => { const s = t.querySelector('.sel'); if (s && (s.offsetLeft < t.scrollLeft || s.offsetLeft + s.offsetWidth > t.scrollLeft + t.clientWidth)) t.scrollLeft = s.offsetLeft - 40; });
+    Stage.fit(D.progs[0].seq.map(chord));
+  }
+  let lessonBack = null;
+  function enterBuild(prep) {
+    playing++; Audio2.stopLoop(); if (!D.build) lessonBack = { D, topic: S.topic };
+    if (prep) prep(); D = Build.deck(); S.topic = 0; S.prog = null; $('#days').classList.remove('open'); $('#sheet').classList.remove('open'); render();
+  }
+  function leaveBuild() { playing++; Audio2.stopLoop(); D = lessonBack.D; S.topic = lessonBack.topic; S.prog = null; $('#sheet').classList.remove('open'); render(); }
+  $('#buildbtn').addEventListener('click', () => (D.build ? leaveBuild() : enterBuild()));
+  $('#pager').addEventListener('change', e => { if (e.target.dataset.bs) Build.select(e.target.dataset.bs, e.target.value); });
 
   /* ---------- days ---------- */
   function openDeck(id) {
     const n = DECKS.find(x => x.id === id); if (!n || !isOpen(n)) return;
-    playing++; Audio2.stopLoop(); D = Lesson.compile(n); // playing++ drops chords still queued from the last lesson store.set('deck', id); store.set('deckOn', todayKey); seed(); S.topic = 0; S.prog = null; quizScore = {};
+    playing++; Audio2.stopLoop(); // playing++ drops chords still queued from the last lesson
+    D = Lesson.compile(n); store.set('deck', id); store.set('deckOn', todayKey); seed(); S.topic = 0; S.prog = null; quizScore = {};
     $('#days').classList.remove('open'); $('#sheet').classList.remove('open');
     render(); document.querySelectorAll('.topic').forEach(t => { t.scrollTop = 0; });
   }
@@ -454,9 +503,12 @@
   $('#days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.closedays != null) $('#days').classList.remove('open'); if (b.dataset.open) openDeck(b.dataset.open); });
   $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDeck(b.dataset.open); });
 
-  $('#stage').addEventListener('click', () => { const c = Stage.current(); if (c && c.notes.length) playSeq([c]); });
+  $('#stage').addEventListener('click', e => {
+    if (e.target.closest('[data-lab]')) { store.set('tone', Stage.tone(Stage.tone() === 'key' ? 'chord' : 'key')); return; }
+    const c = Stage.current(); if (c && c.notes.length) playSeq([c]); });
 
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (D.v2) Stage.redraw(); drawAll(); goTopic(S.topic, false); }, 150); });
+  Stage.tone(store.get('tone', 'key'));
   render();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

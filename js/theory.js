@@ -56,7 +56,7 @@
       else { m = R + (semi % 12); while (m <= prev) m += 12; }
       prev = Math.max(prev, m);
       const sp = spell(key, p.deg);
-      out.push({ midi: m, deg: p.deg, name: sp.name, letter: sp.letter, li: sp.li, acc: sp.acc });
+      out.push({ midi: m, deg: p.deg, role: (spec.r && spec.r[i]) || '', name: sp.name, letter: sp.letter, li: sp.li, acc: sp.acc });
     });
     out.sort((a, b) => a.midi - b.midi);
     return out;
@@ -93,6 +93,7 @@
     suf = suf.replace(/\{(bb|b|#)?(\d{1,2})\}/g, (x, a, d) => SYM((a || '') + d));
     return SYM(acc) + num + suf;
   }
+  const romanNote = deg => roman(deg.replace(/\d+$/, n => ((+n - 1) % 7) + 1), '');
   function fmt(key, s, opts) {
     if (!s) return '';
     opts = opts || {};
@@ -106,9 +107,9 @@
       if (register) return letterOf(key, deg).name + suffix;
       if (!isChord) {
         const L = letterOf(key, deg), lt = L.odd ? `${L.name} (=${L.plain})` : L.name;
-        if (!html) return names === 'numerals' ? SYM(deg) : lt;
+        if (!html) return names === 'numerals' ? romanNote(deg) : lt;
         const tip = L.odd ? ` title="Same key as ${L.plain}"` : '';
-        const inner = names === 'letters' ? L.name : names === 'numerals' ? SYM(deg) : `${L.name}<i>${SYM(deg)}</i>`;
+        const inner = names === 'letters' ? L.name : names === 'numerals' ? romanNote(deg) : `${L.name}<i>${romanNote(deg)}</i>`;
         return `<span class="n ${degClass(deg)}"${tip}>${inner}</span>`;
       }
       const letters = letterOf(key, deg).name + suffix.replace(/\{(bb|b|#)?(\d{1,2})\}/g, (x, b, d) => letterOf(key, (b || '') + d).name);
@@ -122,5 +123,5 @@
 
   function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  window.Theory = { KEYS, DEG, spell, voice, fmt, roman, degClass, rootMidi, octaveOf, midiHz, keyPc };
+  window.Theory = { KEYS, DEG, spell, voice, fmt, roman, romanNote, degClass, rootMidi, octaveOf, midiHz, keyPc };
 })();
