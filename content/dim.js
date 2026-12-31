@@ -163,7 +163,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 3', p: 'A loop with a gap before home.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['half', 'V7b9', 'sdim', 'pass', 'tri'] }] }
     ] },
 
@@ -190,9 +190,9 @@
     { v: '{b6}', mv: 'down 1', to: ['7@-1', '2', '4', '5'], n: '{5}7/{7}', fx: 'The plain dominant 7th.', star: true }
   ],
   quiz: [
-    { q: 'How many semitones between each note of {7}°7?', o: ['3', '4', '2'], a: 0 },
-    { q: 'Which clip is fully diminished?', audio: [['halfc'], ['dimc']], o: ['A', 'B'], a: 1 },
-    { q: 'Where does {7} go?', o: ['Up to {1}', 'Down to {6}', 'It stays'], a: 0 }
+    { q: "You go from {1}^ to {2}m and want a chord to slide between them. Which one?", o: ["{#1}°7", "{b7}^", "{5}sus4"], a: 0, w: "The bass climbs {1}, {#1}, {2}, one semitone at a time." },
+    { q: "Your {5}7 needs more drama before home. What do you try in its place?", o: ["{4}maj7", "{7}°7", "{6}m7"], a: 1, w: "It’s {5}7♭9 without the {5}: the same pull with a darker edge." },
+    { q: "How long should you usually stay on a diminished chord in a chill loop?", o: ["Two bars or more", "A beat or two", "The whole loop"], a: 1, w: "It wants to move, so use it as a step between chords. Staying is a horror-film choice." }
   ],
   tryit: { loop: ['IV', 'IV', null, 'I64'], options: [
     { k: 'sdim', l: '{#4}°7', fx: 'The bass climbs {4}, {#4}, {5}. Perfect.' },

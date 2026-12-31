@@ -103,10 +103,12 @@
     const { root, S } = heard(sp), f = family(sp), has = n => S.includes(n), out = [], m = mode === 'min' ? 'min' : 'maj', at = n => PLAIN[mod(root + n)], T1 = m === 'min' ? '1:m9' : '1:maj9';
     const add = (r, q, w, why) => { const c = q === '' ? r : `${r}:${q}`; if (!out.some(o => o[0] === c)) out.push([c, w, why]); }, dia = r => Q[m][sd(r)];
     const tok = n => `{${PLAIN[mod(root + n)]}}`;
-    if (f === 'dom') {
+    if (tones(sp).some(n => n.role === '#6')) { // augmented sixth: the outer notes push apart onto one note
+      add(at(-1), '7', 3, `${tok(10)} rises one semitone to ${tok(11)}, and ${tok(0)} falls one semitone to ${tok(11)}. They push outward onto the same note.`);
+    } else if (f === 'dom') {
       const t = at(5), dark = has(1) || has(8), q = t === '1' ? (m === 'min' ? 'm9' : 'maj9') : dark && !['4', 'b6', 'b3', 'b7'].includes(t) ? 'm9' : /^(7b9|9)$/.test(dia(t)) ? '9' : /ø|°/.test(dia(t)) ? 'm9' : dia(t);
       if (root === 10) add('1', m === 'min' ? 'm9' : 'maj9', 3, 'The backdoor. {b6} falls a semitone to {5}, and {b7} rises a whole step to {1}.');
-      add(t, q, root === 10 ? 2 : 3, `Its 3rd, ${tok(4)}, rises one semitone to ${tok(5)}. Its 7th, ${tok(10)}, falls ${/^m/.test(q) ? 'a whole step' : 'one semitone'} to ${tok(/^m/.test(q) ? 8 : 9)}. Two pulls close on one chord.${/^maj/.test(q) ? ` (In a major 7th or 9th chord, ${tok(4)} can also stay put and glow there as the 7th.)` : ''}`);
+      add(t, q, root === 10 ? 2 : 3, `Its 3rd, ${tok(4)}, rises one semitone to ${tok(5)}. Its 7th, ${tok(10)}, falls ${/^m(?!aj)/.test(q) ? 'a whole step' : 'one semitone'} to ${tok(/^m(?!aj)/.test(q) ? 8 : 9)}. Two pulls close on one chord.${/^maj/.test(q) ? ` (In a major 7th or 9th chord, ${tok(4)} can also stay put and glow there as the 7th.)` : ''}`);
       if (root === 7) { add('6', 'm9', 2, 'The deceptive move: {7} still rises to {1}, but {6} is in the bass, so home arrives with someone else sitting in it.'); add('b6', 'maj9', 1, '{5} pushes up one semitone to {b6}. A bigger surprise than {6}m, borrowed from minor.'); }
       if (root === 5) add('1', m === 'min' ? 'm9' : '9', 3, 'The blues move. {4}7 is colour here, so it falls back to {1} and does not chase {b7}.');
       const s = at(-1); add(s, s === '1' ? (m === 'min' ? 'm9' : 'maj9') : /^(7b9|9)$/.test(dia(s)) ? '9' : /ø|°/.test(dia(s)) ? 'm9' : dia(s), root === 1 ? 3 : 2, `The same tritone, ${tok(4)} and ${tok(10)}, also belongs to the dominant six semitones away. So the root can slide down one semitone.`);

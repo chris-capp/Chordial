@@ -160,7 +160,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 3', p: 'An ending with one chord missing.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock your next day early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock your next day early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['bVII', 'iv', 'bIII', 'IV', 'V'] }] }
     ] },
 
@@ -187,9 +187,9 @@
     { v: '{1}', mv: 'up 2', to: ['b6@-1', '2@0', 'b3'], n: '{b6} with ♯4', fx: 'Clashing. A passing sound.' }
   ],
   quiz: [
-    { q: '“Borrowed” chords come from…', o: ['The parallel minor', 'The next key up', 'Jazz'], a: 0 },
-    { q: 'Which ending is the Mario cadence?', audio: [['IV', 'V', 'I'], ['bVIs', 'bVIIs', 'Is']], o: ['A', 'B'], a: 1 },
-    { q: 'What is {4}m in a major key?', o: ['Borrowed', 'A mistake', 'Dominant'], a: 0 }
+    { q: "Your bright chorus needs a heroic ending. What leads into {1}^?", o: ["{b6}^, {b7}^", "{2}m, {3}m", "{6}m, {5}^"], a: 0, w: "Whole steps up into home, borrowed from minor." },
+    { q: "You have {4}^ going to {1}^ and want a bittersweet sigh. What goes in between?", o: ["{4}m", "{5}^", "{b7}^"], a: 0, w: "{6} falls to {b6}, then to {5}. Two small steps down." },
+    { q: "Your melody holds {6} over a borrowed {b6}^. What’s the problem?", o: ["It’s too high", "It clashes with {b6}", "There’s no problem"], a: 1, w: "They’re one semitone apart. Bend the melody to {b6}, or pick a chord that contains {6}." }
   ],
   tryit: { loop: ['I', 'bVI', null, 'I'], options: [
     { k: 'bVII', l: '{b7}', fx: 'The full climb. Triumphant.' },

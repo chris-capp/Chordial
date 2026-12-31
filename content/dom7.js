@@ -167,7 +167,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 4', p: 'Bar 4 leads back to bar 1. Pick how hard it pulls.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['V', 'maj', 'vi', 'sub', 'V7sus'] }] }
     ] },
 
@@ -195,9 +195,9 @@
     { v: '{5}', mv: 'down 2', to: ['4@-1', '7@-1', '2', '4'], n: '{7}°/{4}', fx: 'Rootless dominant. Still pulls home.' }
   ],
   quiz: [
-    { q: 'Which two notes make the tritone?', o: ['{7} and {4}', '{5} and {2}', '{1} and {5}'], a: 0 },
-    { q: 'Which clip resolves?', audio: [['dom7', 'dom7'], ['dom7', 'maj']], o: ['A', 'B'], a: 1 },
-    { q: '{5}7 most wants to go to…', o: ['{1}^', '{2}m', '{b7}^'], a: 0 }
+    { q: "Bar 4 has to pull the loop back to {1}^. What do you put there?", o: ["{4}^", "{6}m", "{5}7"], a: 2, w: "{7} rises to {1} and {4} falls to {3}. Two semitones point straight home." },
+    { q: "Your {5}7 pulls too hard for a chilled track. How do you soften it?", o: ["Swap {7} for {1}, making {5}7sus4", "Add {b6}", "Play it louder"], a: 0, w: "Without {7} there’s no tritone, so it leans instead of pulling." },
+    { q: "Only two notes fit in the mix, and the bass has {5}. Which two keep the pull?", o: ["{2} and {5}", "{7} and {4}", "{5} and {7}"], a: 1, w: "They’re the 3rd and 7th, and the tritone between them does all the work." }
   ],
   tryit: { loop: ['maj', 'vi', 'ii', null], options: [
     { k: 'dom7', l: '{5}7', fx: 'Strong pull back to bar 1.' },

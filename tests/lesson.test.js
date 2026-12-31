@@ -1,6 +1,6 @@
 // Every lesson: does the voicing really spell the named chord, does the scale fit, do all chords compile and stay playable?
 global.window = globalThis;
-require('../js/theory.js'); require('../js/lesson.js');
+require('../js/theory.js'); require('../js/lesson.js'); require('../js/mech.js');
 const fs = require('fs'), path = require('path'), T = Theory;
 const files = fs.readdirSync(path.join(__dirname, '../content')).filter(f => /^weeks-/.test(f)).sort();
 files.forEach(f => require('../content/' + f));
@@ -27,6 +27,8 @@ DECKS.forEach(d => {
     Object.entries(D.chords).forEach(([id, c]) => { const n = T.voice(k, c); if (n.some(x => x.name.includes('?'))) say(d, `spelling ${id} in ${k.n}`); if (n[0].midi < 28 || n[n.length - 1].midi > 92) say(d, `range ${id} in ${k.n}: ${n[0].midi}-${n[n.length - 1].midi}`); });
     if (/\{(bb|b|#)?\d+\}/.test(T.fmt(k, txt))) say(d, 'unresolved token');
   });
+  if (D.quiz.some(q => q.audio || !q.w || /undefined|NaN|null/.test(JSON.stringify(q)))) say(d, 'quiz has audio, no reason, or a hole');
+  if (/^(it6|fr6|ger6)$/.test(d.id) && !/\{5\}7/.test(D.quiz[0].o[D.quiz[0].a])) say(d, 'augmented sixth should lead to V');
   if (D.quiz.length < 3 || D.quiz.some(q => q.a < 0 || new Set(q.o).size !== q.o.length)) say(d, 'quiz');
   const nm = L.N || L.n; if (names.has(nm + L.v)) say(d, 'repeats ' + names.get(nm + L.v)); names.set(nm + L.v, d.id);
 });

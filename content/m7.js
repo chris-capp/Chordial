@@ -157,7 +157,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 1', p: 'A funk loop with its first chord missing.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['min', 'I7', 'm9', 'iv7', 'bIII'] }] }
     ] },
 
@@ -185,9 +185,9 @@
     { v: '{1}', mv: 'down 2', to: ['b7@-1', 'b3', '5', 'b7'], n: '{1}m7/{b7}', fx: 'The 7th in the bass. Sinks downward.' }
   ],
   quiz: [
-    { q: 'What does m7 add to {1}m?', o: ['{b7}', '{7}', '{6}'], a: 0 },
-    { q: 'Which clip is the m7?', audio: [['m7'], ['I7']], o: ['A', 'B'], a: 0 },
-    { q: 'Raise {b3} one key. You get…', o: ['{1}7', '{1}maj7', '{1}m6'], a: 0 }
+    { q: "A plain {1}m feels too heavy for your R&B verse. What do you add?", o: ["{b7}", "{7}", "{b2}"], a: 0, w: "{b7} loosens it. {7} would make it tense, like a spy film." },
+    { q: "You have {2}m7 and want to head home. What goes in between?", o: ["{3}m7", "{4}maj7", "{5}7"], a: 2, w: "{2}, {5}, {1}. Only {1} has to fall, one semitone to {7}." },
+    { q: "The bass plays {1}. Which chord on your keys gives you {1}m7 with less work?", o: ["{b3}^", "{4}^", "{5}^"], a: 0, w: "{b3}^ is {b3}, {5} and {b7}: the top three notes of {1}m7." }
   ],
   tryit: { loop: [null, 'bIII', 'v7', 'IV'], options: [
     { k: 'm7', l: '{1}m7', fx: 'Smooth and funky. Exactly right.' },

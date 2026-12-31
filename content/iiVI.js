@@ -158,7 +158,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 1', p: 'A ii–V–I with the first chord missing.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['V7', 'Imaj7', 'IV', 'iiø', 'sub'] }] }
     ] },
 
@@ -185,9 +185,9 @@
     { v: '{4}', mv: 'down 1', to: ['2@0', '3', '6', '1@1'], n: '{2}7sus2', fx: 'Floaty and open.' }
   ],
   quiz: [
-    { q: 'What does {2}m7 lead to?', o: ['{5}7', '{4}^', '{6}m'], a: 0 },
-    { q: 'Going from {2}m7 to {5}7, which note moves?', o: ['{1} down to {7}', '{4} up to {5}', '{6} down to {5}'], a: 0 },
-    { q: 'Which clip ends with ii–V–I?', audio: [['IV', 'V7a', 'I'], ['ii7', 'V7', 'Imaj7']], o: ['A', 'B'], a: 1 }
+    { q: "You want to arrive in a new key, D, and have it sound deliberate. What do you play first?", o: ["Em7, A7", "Dm7, G7", "F♯m7, B7"], a: 0, w: "The ii and V of D. Two chords are enough to set up a new home." },
+    { q: "Going from {2}m7 to {5}7 with the smallest hand movement, what do you move?", o: ["{4} up to {5}", "{1} down to {7}", "{6} up to {7}"], a: 1, w: "{4} stays and becomes the 7th. Only {1} has to move, by one semitone." },
+    { q: "Your ii–V–I should land in minor. What do you use?", o: ["{2}m7, {5}7, {1}maj7", "{2}m7, {4}^, {1}m", "{2}m7♭5, {5}7♭9, {1}m7"], a: 2, w: "Both chords gain {b6}, the dark note, so {1}m sounds prepared." }
   ],
   tryit: { loop: [null, 'V7', 'Imaj7', 'Imaj7'], options: [
     { k: 'ii7', l: '{2}m7', fx: 'The classic. Smooth and inevitable.' },

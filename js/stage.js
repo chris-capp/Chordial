@@ -2,18 +2,18 @@
    glides to its next key, so you see voice leading instead of a list of notes. */
 (function () {
   const WHITE = [0, 2, 4, 5, 7, 9, 11], isW = m => WHITE.includes(((m % 12) + 12) % 12), esc = Draw.esc;
-  let el, lo = 48, hi = 84, whites = [], lights = [], cur = null, marks = null, W = 0, tone = 'key';
+  let el, lo = 48, hi = 84, whites = [], lights = [], cur = null, marks = null, W = 0, tone = 'degrees';
   const H = 96;
   function build() {
     el = document.getElementById('stage'); W = el.clientWidth - 24 || 340; const ww = W / whites.length, bw = ww * 0.62;
     let s = '';
     whites.forEach((m, i) => { s += `<rect data-k="${m}" x="${i * ww + 0.5}" y="0" width="${ww - 1}" height="${H}" rx="4" class="kw"/>`; });
     for (let m = lo; m <= hi; m++) if (!isW(m)) s += `<rect data-k="${m}" x="${xOf(m) - bw / 2}" y="-1" width="${bw}" height="${H * 0.6}" rx="3" class="kb"/>`;
-    el.innerHTML = `<div class="cap"><b></b><i></i><button type="button" data-lab aria-label="Switch the labels between place in the key and place in the chord"></button></div><div class="board" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${s}</svg></div>`;
+    el.innerHTML = `<div class="cap"><b></b><i></i><button type="button" data-lab aria-label="Switch the keys between scale degrees and note names"></button></div><div class="board" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${s}</svg></div>`;
     lights = []; lab(); if (marks) scale(marks);
   }
   const sym = s => String(s).replace(/^bb/, '𝄫').replace(/^b/, '♭').replace(/^#/, '♯');
-  const lab = () => { el.querySelector('[data-lab]').textContent = tone === 'key' ? 'In the key' : 'In the chord'; };
+  const lab = () => { el.querySelector('[data-lab]').textContent = tone === 'degrees' ? 'Degrees' : 'Notes'; };
   function xOf(m) { const ww = W / whites.length, i = whites.indexOf(m); return i >= 0 ? (i + 0.5) * ww : (whites.indexOf(m - 1) + 1) * ww; }
   function setup(chords) {
     const ms = chords.flatMap(c => c.notes.map(n => n.midi)); lo = Math.min(...ms) - 1; hi = Math.max(...ms) + 1;
@@ -37,7 +37,9 @@
       let L = got[i]; const fresh = !L;
       if (fresh) { L = document.createElement('div'); place(L, n); board.appendChild(L); }
       L.midi = n.midi; L.className = 'light ' + (o.split != null ? (i < o.split ? 'low' : 'high') : Theory.degClass(n.deg)) + (fresh ? ' fresh' : '');
-      L.innerHTML = `<b>${esc(n.name)}</b><i>${esc(tone === 'chord' && n.role ? sym(n.role) : Theory.romanNote(n.deg))}</i>`;
+      // scale degree on top, place in the chord below; or the note name on top
+      const top = tone === 'degrees' ? Theory.romanNote(n.deg) : n.name, low = tone === 'degrees' ? sym(n.role || '') : Theory.romanNote(n.deg);
+      L.innerHTML = `<b class="w${Math.min(4, top.length)}">${esc(top)}</b><i>${esc(low)}</i>`;
       L.getBoundingClientRect(); place(L, n); L.classList.remove('fresh');
       if (o.hit) { L.classList.add('hit'); setTimeout(() => L.classList.remove('hit'), 260); }
       used.push(L);

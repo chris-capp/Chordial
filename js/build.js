@@ -63,8 +63,8 @@
     const t = M.tones(sp), g = M.gaps(sp), at = n => t.find(x => x.semi === n);
     return `<div class="ruler" aria-hidden="true">${Array.from({ length: 13 }, (_, i) => { const n = at(i % 12); return `<span class="${n ? 'v ' + cls(n.deg) : ''}">${n ? sym(n.role) : ''}<small>${i}</small></span>`; }).join('')}</div>
       <table class="form"><tbody>
-        <tr><th>In the chord</th>${t.map(n => `<td><b>${sym(n.role)}</b></td>`).join('')}</tr>
-        <tr><th>In the key</th>${t.map(n => `<td>${U.T.romanNote(n.deg)}</td>`).join('')}</tr>
+        <tr><th>In the key</th>${t.map(n => `<td><b>${U.T.romanNote(n.deg)}</b></td>`).join('')}</tr>
+        <tr><th>In the chord</th>${t.map(n => `<td>${sym(n.role)}</td>`).join('')}</tr>
         <tr><th>Semitones up</th>${t.map(n => `<td>${n.semi}</td>`).join('')}</tr>
         <tr><th>In ${U.esc(U.K().n)}</th>${t.map(n => `<td>${U.esc(U.T.spell(U.K(), n.deg).name)}</td>`).join('')}</tr></tbody></table>
       <p class="hint">${t[0].semi === 0 ? `To build it on any note, count up ${g.slice(0, -1).join(', ')} semitones.` : 'The root is left out, so count each note from where the root would be.'}</p>`;
@@ -83,7 +83,7 @@
   function change(a, b, mode) {
     const rm = M.rootMove(a, b), V = M.voices(a, b), lk = M.link(a, b), ta = M.tension(a, mode), tb = M.tension(b, mode), ex = M.expect(a, b, mode, mk), d = tb - ta;
     const line = v => `<tr><td>${v.from ? `${chip(v.from.deg)} ${role(v.from.role)}` : '<em>new</em>'}</td><td class="by">${!v.from || !v.to ? '' : v.by ? `<span class="${v.by > 0 ? 'up' : 'dn'} ${Math.abs(v.by) === 1 ? 'half' : ''}">${v.by > 0 ? '↑' : '↓'}${Math.abs(v.by)}</span>` : 'stays'}</td><td>${v.to ? `${chip(v.to.deg)} ${role(v.to.role)}` : '<em>drops out</em>'}</td></tr>`;
-    return `<h4>What the ear expects</h4><p><b>${ex.head}.</b> ${ex.want ? `It was leaning toward ${U.F(mk(ex.want).n.replace(/(\})$/, '$1^'))}. ` : ''}${U.F(ex.why)}</p>
+    return `<h4>What the ear expects</h4><p><b>${ex.head}.</b> ${ex.want ? `It was leaning toward ${U.F(mk(ex.want).n.replace(/^(\{[^}]*\})$/, '$1^'))}. ` : ''}${U.F(ex.why)}</p>
       <div class="tens" role="img" aria-label="Tension goes from ${ta} to ${tb} out of 10"><i style="left:${ta * 10}%" class="a"></i><i style="left:${tb * 10}%" class="b"></i></div><p class="tl">${M.tenseWord(ta)[0].toUpperCase() + M.tenseWord(ta).slice(1)} ${M.tenseWord(ta) === M.tenseWord(tb) ? (Math.abs(d) < 0.8 ? 'and staying there' : d > 0 ? 'and a little more so' : 'and a little less so') : `to ${M.tenseWord(tb)}`}</p>
       <h4>The root</h4><p><b>${rm.name}.</b> ${rm.text}</p>
       <h4>Each voice, in semitones</h4><table class="vt"><tbody>${V.map(line).join('')}</tbody></table>
@@ -102,7 +102,7 @@
       return `<h2>Make your own</h2>${strip()}
         <div class="ab"><button type="button" class="pl ${Audio2.isLooping() ? 'on' : ''}" data-b="loop">${Audio2.isLooping() ? 'Stop' : 'Play loop'}</button><button type="button" data-b="undo" ${undo.length ? '' : 'disabled'}>Undo</button><button type="button" data-midi="0">MIDI</button></div>
         <div class="trio3"><label>Key<select data-bs="key">${U.T.KEYS.map((k, i) => opt(i, k.n, i === P.key)).join('')}</select></label><label>Home<select data-bs="mode">${opt('maj', 'Major', P.mode === 'maj')}${opt('min', 'Minor', P.mode === 'min')}</select></label><label>Groove<select data-bs="groove">${Object.entries(g).map(([k, v]) => opt(k, v.label, k === P.groove)).join('')}</select></label></div>
-        <h3>Chord ${P.at + 1}: ${U.F(C(P.at).n.replace(/(\})$/, '$1^'))}</h3><p class="hint">${typeName(it)}. Changes play straight away, even inside a running loop.</p>
+        <h3>Chord ${P.at + 1}: ${U.F(C(P.at).n.replace(/^(\{[^}]*\})$/, '$1^'))}</h3><p class="hint">${typeName(it)}. Changes play straight away, even inside a running loop.</p>
         <h4>Root, counted in the key</h4><div class="grid12">${PLAIN.map(d => `<button type="button" class="${M.sd(it.r) === M.sd(d) ? 'on' : ''}" data-b="root:${d}"><b>${U.T.romanNote(d)}</b><small>${letter(d)}</small></button>`).join('')}</div>
         <h4>Type</h4><div class="cats" role="group" aria-label="Kinds of chord">${Object.keys(TYPES).map(k => `<button type="button" class="${k === cat ? 'on' : ''}" data-b="cat:${k}">${k}</button>`).join('')}</div>
         <div class="types">${TYPES[cat].map(([s, n]) => `<button type="button" class="${!it.c && it.s === s ? 'on' : ''}" data-b="type:${s}" aria-label="${n}">${sym(s).replace(/^69/, '6/9').replace(/^m69/, 'm6/9') || 'major'}</button>`).join('')}</div>
@@ -114,10 +114,10 @@
     b_notes() {
       const it = sel(), sp = C(P.at);
       return `<h2>What it’s made of</h2>${strip()}<p>Plain numbers count from the chord’s root. Roman numerals count from the key. Learn both and you can move this anywhere.</p>
-        <h3>${U.F(sp.n.replace(/(\})$/, '$1^'))}</h3>${formula(sp)}
+        <h3>${U.F(sp.n.replace(/^(\{[^}]*\})$/, '$1^'))}</h3>${formula(sp)}
         <h3>Each note’s job</h3><ul class="fric jobs">${M.tones(sp).map(n => `<li><span>${role(n.role)}</span><p>${chip(n.deg)} <b>${(s => s[0].toUpperCase() + s.slice(1))(L.ROLE_NAME[n.role] || 'note')}.</b> ${L.ROLE_JOB[n.role] || ''}</p></li>`).join('')}</ul>
         <h3>Friction and pull</h3>${friction(sp)}
-        <h3>The whole progression</h3><div class="wide"><table class="all"><thead><tr><th>Chord</th><th>In the chord</th><th>In the key</th></tr></thead><tbody>${P.items.map((_, i) => `<tr><td>${U.F(C(i).n.replace(/(\})$/, '$1^'))}</td><td>${M.tones(C(i)).map(n => sym(n.role)).join(' ')}</td><td>${M.tones(C(i)).map(n => U.T.romanNote(n.deg)).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
+        <h3>The whole progression</h3><div class="wide"><table class="all"><thead><tr><th>Chord</th><th>In the key</th><th>In the chord</th></tr></thead><tbody>${P.items.map((_, i) => `<tr><td>${U.F(C(i).n.replace(/^(\{[^}]*\})$/, '$1^'))}</td><td>${M.tones(C(i)).map(n => U.T.romanNote(n.deg)).join(' ')}</td><td>${M.tones(C(i)).map(n => sym(n.role)).join(' ')}</td></tr>`).join('')}</tbody></table></div>`;
     },
     b_moves() {
       const n = P.items.length; if (n < 2) return `<h2>How it moves</h2><p>Add a second chord and this page explains the change between them.</p>`;
@@ -132,12 +132,12 @@
       far.sort((x, y) => x[1] - y[1]); const pick = [], seen = new Set(); far.forEach(f => { const r = f[0].split(':')[0]; if (!seen.has(r) && pick.length < 4) { seen.add(r); pick.push(f); } });
       const s = pick.map(([c, , sp]) => { const k = M.link(a, sp), rm = M.rootMove(a, sp); return [c, 0, `${rm.name}. ${k.shared.length ? `Held: ${k.shared.map(n => `{${n.deg}}`).join(', ')}.` : 'Nothing held.'}`]; });
       const strong = list.filter(x => x[1] === 3), soft = list.filter(x => x[1] < 3);
-      return `<h2>Where could it go?</h2>${strip()}<p>From ${U.F(a.n.replace(/(\})$/, '$1^'))}, which sounds <b>${M.tenseWord(M.tension(a, P.mode))}</b> in this key. These are habits of the ear, built up from the music we grow up with. Follow them to satisfy and break them to surprise.</p>
+      return `<h2>Where could it go?</h2>${strip()}<p>From ${U.F(a.n.replace(/^(\{[^}]*\})$/, '$1^'))}, which sounds <b>${M.tenseWord(M.tension(a, P.mode))}</b> in this key. These are habits of the ear, built up from the music we grow up with. Follow them to satisfy and break them to surprise.</p>
         ${strong.length ? `<h3>What the ear expects</h3>${rows(strong)}` : ''}${soft.length ? `<h3>${strong.length ? 'Also natural' : 'Natural next steps'}</h3>${rows(soft)}` : ''}<h3>Unexpected, but smooth</h3><p class="hint">Less predictable, chosen because the notes barely move.</p>${rows(s)}`;
     },
     b_saved() {
       const S = H.store.get('saved', []);
-      return `<h2>Keep it</h2><p>${P.items.map((_, i) => U.F(C(i).n.replace(/(\})$/, '$1^'))).join(' ')}</p>
+      return `<h2>Keep it</h2><p>${P.items.map((_, i) => U.F(C(i).n.replace(/^(\{[^}]*\})$/, '$1^'))).join(' ')}</p>
         <label class="namef">Name<input type="text" data-bname maxlength="40" value="${U.esc(P.name || '')}" placeholder="Late train loop" autocomplete="off"></label>
         <div class="ab"><button type="button" class="on" data-b="save">Save progression</button><button type="button" data-midi="0">MIDI</button></div>
         <h3>Your progressions</h3>${S.length ? S.map((x, i) => `<div class="sv"><button type="button" class="svb" data-b="load:${i}"><b>${U.esc(x.name)}</b><small>${specs(x.items).map(s => U.esc(U.T.fmt(U.T.KEYS[x.key], s.n, { names: 'numerals', ctx: 'chord' }))).join(', ')}</small></button><button type="button" class="svx" data-b="drop:${i}" aria-label="Delete ${U.esc(x.name)}">Delete</button></div>`).join('') : '<p class="hint">Nothing saved yet. They’re kept on this phone only.</p>'}

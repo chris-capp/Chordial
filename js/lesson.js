@@ -161,21 +161,82 @@
     });
   }
 
-  /* ---------- the daily check, made from the lesson itself ---------- */
+  /* ---------- the daily check: could you use it? Every answer is worked out from the notes ---------- */
   function quiz(L, c) {
-    let r = L.day * 7919; const rnd = n => (r = (r * 1103515245 + 12345) >>> 0, (r >>> 8) % n);
-    const shuffle = o => { const good = o[0], a = o.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return { o: a, a: a.indexOf(good) }; };
-    const name = c.label, clip = (q, good, bad) => { const f = rnd(2); return { q, audio: f ? [bad, good] : [good, bad], o: ['A', 'B'], a: f }; };
-    const out = [clip(L.x === L.n ? 'Which clip is today’s voicing?' : `Which clip is ${name}?`, ['X'], c.plain.seq)];
-    const tones = c.rows.filter(x => x.role !== 'R' && x.name !== 'bass note'), t = tones.filter(x => /[♭♯]|9|11|13|7/.test(x.role)).slice(-1)[0] || tones[tones.length - 1];
-    const others = ['3', '5', '♭7', '7', '9', '11', '♯11', '13', '♭3', '♭9'].filter(x => !c.rows.some(q => q.role === x) && x !== t.role); while (others.length < 2) others.push(...['♯5', '♭13'].filter(x => x !== t.role));
-    out.push({ q: `Inside this chord, {${t.deg}} is the…`, ...shuffle([t.role, others[rnd(others.length)], others[rnd(others.length)]].filter((x, i, a) => a.indexOf(x) === i)) });
-    const m = c.go[0], v = m.voices.filter(x => x.by)[0];
-    if (v) { const up = v.by > 0; out.push({ q: `In the first move, where does {${v.from}} go?`, ...shuffle([`${up ? 'Up' : 'Down'} to {${v.to}}`, `It stays on {${v.from}}`, `${up ? 'Down' : 'Up'}, away from {${v.to}}`]) }); }
-    else out.push({ q: 'Which scale fits over it?', ...shuffle([c.sc[0], c.sc[0] === 'Major' ? 'Altered' : 'Major', c.sc[0] === 'Whole tone' ? 'Dorian' : 'Whole tone']) });
+    let r = L.day * 7919; const M = window.Mech, rnd = n => (r = (r * 1103515245 + 12345) >>> 0, (r >>> 8) % n);
+    const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    // One right answer and two wrong ones; null when the lesson can't support a fair question
+    const ask = (q, good, bad, w) => { bad = [...new Set(bad)].filter(x => x !== good).slice(0, 2); if (bad.length < 2) return null; const o = mix([good, ...bad]); return { q: q[0].toUpperCase() + q.slice(1), o, a: o.indexOf(good), w }; };
+    const mk = str => { const p = parse(str), v = lead(p, null); return { n: p.label.replace(/\^$/, ''), d: v.map(x => tok(x.deg, x.midi)), r: v.map(x => x.role), root: p.root, bass: p.bass }; };
+    const chordTok = n => n.replace(/^(\{[^}]*\})$/, '$1^');
+    const roman = n => T.fmt(T.KEYS[0], n, { names: 'numerals', ctx: 'chord' });
+
+    function about(L) {
+      const X = parse(L.n), v = stack(X.root, L.v.split(' ')), sp = { n: L.N || X.label.replace(/\^$/, ''), d: v.map(x => tok(x.deg, x.midi)), r: v.map(x => x.role), root: X.root, bass: X.bass };
+      const name = /\{/.test(sp.n) ? chordTok(sp.n) : `this chord (${L.f})`, base = roles(parse(L.x).suf).map(x => ROLE[x][0] % 12), tones = M.tones(sp).map((t, i, a) => (t.role === '6' && a.some(x => x.semi > 9) ? { ...t, role: '13' } : t)), has = s => tones.some(t => t.semi === s), pcs = tones.map(t => semiOf(t.deg)), mode = /(^|\s)1:(m(?!aj)|ø|°)/.test(L.p + ' ' + L.g[0][0]) || /^(m(?!aj)|ø)/.test(X.suf) && X.root === '1' ? 'min' : 'maj';
+      const want = M.next(sp, mode).filter(x => x[1] === 3), out = {}, RANK = ['#11', '#9', 'b9', 'b13', '#5', 'b5', 'b6', '11', '4', '13', '9', '2', '6', 'bb7', '7', 'b7'],
+        special = tones.filter(t => RANK.includes(t.role)).sort((a, b) => base.includes(a.semi) - base.includes(b.semi) || RANK.indexOf(a.role) - RANK.indexOf(b.role))[0]; // the note you’d choose this chord for
+      // 1. Where to go
+      out.next = () => {
+        const good = want[0]; if (!good || M.family(sp) === 'open') return null; const g = mk(good[0]);
+        // The lesson's own moves are never marked wrong, and a chord with its own name must agree with its lesson
+        const own = L.g.map(([p]) => { const s = p.trim().split(/\s+/), t = s[s.indexOf('X') + 1]; return t && t !== 'X' ? M.heard(mk(t)).root : -1; });
+        const after = L.g.flatMap(([p]) => p.trim().split(/\s+/).slice(p.trim().split(/\s+/).indexOf('X') + 1)).filter(t => t !== 'X').map(t => M.heard(mk(t)).root);
+        if (!/\{/.test(sp.n) && !after.includes(M.heard(g).root)) return null;
+        const bad = mix(['1:maj9', '2:m9', '3:m7', '4:maj9', '5:13', '6:m9', 'b7:9', 'b3:maj9', '7:ø7']).map(mk).filter(b => M.expect(sp, b, mode, mk).level === 0 && !own.includes(M.heard(b).root) && M.heard(b).root !== M.heard(g).root && M.heard(b).root !== M.heard(sp).root);
+        return ask(`You’re on ${name} and want the next chord to feel inevitable. Where do you go?`, chordTok(g.n), bad.map(b => chordTok(b.n)), good[2]);
+      };
+      // 2. How to get there by hand
+      out.slide = () => {
+        const seq = L.g[0][0].trim().split(/\s+/), at = seq.indexOf('X'), to = seq[at + 1]; if (!to || to === 'X') return null; const b = mk(to), k = M.link(sp, b); if (!k.half.length || M.heard(b).root === M.heard(sp).root) return null;
+        const B = M.tones(b).map(t => semiOf(t.deg)), h = k.half[rnd(k.half.length)], say = (f, t, up) => `{${f}} ${up ? 'up' : 'down'} to {${t}}`, bad = [];
+        mix(tones).forEach(t => [1, 11].forEach(d => { const x = (semiOf(t.deg) + d) % 12; if (!B.includes(x) && !pcs.includes(x)) bad.push(say(t.deg, PLAIN[x], d === 1)); }));
+        const one = []; bad.forEach(x => { if (!one.some(y => y.split(' ')[0] === x.split(' ')[0])) one.push(x); });
+        return ask(`You’re moving from ${name} to ${chordTok(b.n)}. Which semitone slide makes the change smooth?`, say(h.from.deg, h.to.deg, h.by > 0), one, `{${h.to.deg}} is the ${sym(h.to.role === '1' ? 'root' : h.to.role)} of ${chordTok(b.n)}. The other two would land outside it.`);
+      };
+      // 3. What to change in a plain loop
+      out.change = () => {
+        const p = parse(L.x); if (L.x === L.n || X.bass || p.bass || p.root !== X.root) return null; const S0 = roles(p.suf).map(x => ROLE[x][0] % 12), add = tones.filter(t => !S0.includes(t.semi)), S1 = tones.map(t => t.semi), gone = roles(p.suf).filter(x => !S1.includes(ROLE[x][0] % 12) && (x !== '5' || add.some(t => t.role === 'b5' || t.role === '#5')));
+        if (!add.length || add.length > 2 || gone.length > 1) return null; const list = a => a.map(t => `{${t.deg}} (the ${sym(t.role)})`).join(' and ');
+        const g = gone.length ? { deg: degOf(X.root, gone[0]), role: gone[0] } : null, act = a => (g ? `Swap {${g.deg}} (the ${sym(g.role)}) for ${list(a)}` : `Add ${list(a)}`);
+        const other = mix(['b9', '9', '#9', '11', '#11', 'b13', '13', 'b7', '7', '6', '4', '#5', 'b5']).filter(x => { const s = ROLE[x][0] % 12; return !S1.includes(s) && !S0.includes(s); }).filter((x, i, a) => a.findIndex(y => ROLE[y][0] % 12 === ROLE[x][0] % 12) === i).map(x => ({ deg: degOf(X.root, x), role: x }));
+        const bad = []; for (let i = 0; i + add.length <= other.length; i += add.length) { const pick = other.slice(i, i + add.length); if (new Set(pick.map(x => semiOf(x.deg))).size === pick.length) bad.push(act(pick)); }
+        const top = add[add.length - 1], job = ROLE_JOB[top.role === '4' && tones.some(t => t.role === '3' || t.role === 'b3') ? '11' : top.role] || '';
+        return ask(`Your loop has a plain ${parse(L.x).label} and you want ${name} instead. What do you do?`, act(add), bad, `That’s the ${sym(top.role)}. ${job}`);
+      };
+      // 4. The same chord in another track
+      out.key = () => {
+        if (!/\{/.test(sp.n) || X.bass) return null; const root = X.root !== '1', odd = x => Math.abs(x.acc) === 2 || ['F♭', 'C♭', 'E♯', 'B♯'].includes(x.name), t = root ? null : special || tones.find(x => x.role === '5'); if (!root && !t) return null;
+        const deg = root ? X.root : t.deg, k = mix([1, 2, 3, 4, 5, 7, 8, 9, 10]).map(i => T.KEYS[i]).find(k => !odd(T.spell(k, deg))), good = T.spell(k, deg), bad = mix(['1', '2', 'b3', '3', '4', '5', 'b6', '6', 'b7', '7']).map(d => T.spell(k, d)).filter(x => x.pc !== good.pc && !odd(x) && (root || !pcs.map(p => (p + T.keyPc(k)) % 12).includes(x.pc))).map(x => x.name);
+        const semis = semiOf(deg);
+        return ask(root ? `Your next track is in ${k.n} and you want ${roman(sp.n)} there. Which note do you build it on?` : `Your next track is in ${k.n} and you want ${roman(sp.n)} there. Which note is its ${sym(t.role)}?`, good.name, bad, root ? `${T.romanNote(deg)} is ${semis} semitone${semis === 1 ? '' : 's'} above ${k.n}, in any key.` : `The ${sym(t.role)} sits ${semis} semitones above the root, wherever you play it.`);
+      };
+      // 5. What to play over it
+      out.over = () => {
+        const S = tones.map(t => t.semi), sc = SCALES[L.s], lacks = k => tones.find(t => !SCALES[k][1].split(' ').map(Number).includes(t.semi)); if (L.s === 'chr') return null;
+        const bad = mix(['ion', 'dor', 'mix', 'aeo', 'lyd', 'alt', 'wt', 'phr', 'mm']).filter(k => k !== L.s && lacks(k)), miss = bad[0] && lacks(bad[0]);
+        return miss && S.length > 2 ? ask(`You’re writing a lead line over ${name}. Which scale contains every note of the chord?`, sc[0], bad.map(k => SCALES[k][0]), `${sc[0]} fits, starting from {${X.root}}. ${SCALES[bad[0]][0]} has no {${miss.deg}}, the chord’s ${sym(miss.role === '1' ? 'root' : miss.role)}.`) : null;
+      };
+      // 6. What to leave out
+      out.drop = () => {
+        const f = tones.find(t => t.role === '5'), t3 = tones.find(t => t.role === '3' || t.role === 'b3'); if (!f || !t3 || !special || tones.length < 5 || X.bass || v[0].role !== '1') return null;
+        const say = t => `{${t.deg}}, the ${sym(t.role)}`;
+        return ask(`${name} sounds crowded in your mix, and the bass already has {${X.root}}. Which note do you take out first?`, say(f), [say(t3), say(special)], `The 5th only adds support. The ${sym(t3.role)} decides whether it’s major or minor, and the ${sym(special.role)} is why you picked this chord.`);
+      };
+      // 7. What the melody can lean on
+      out.hold = () => {
+        const near = PLAIN.map((d, x) => ({ d, x })).filter(o => !pcs.includes(o.x) && pcs.some(p => (p + 1) % 12 === o.x || (p + 11) % 12 === o.x)).sort((a, b) => pcs.some(p => (p + 1) % 12 === b.x) - pcs.some(p => (p + 1) % 12 === a.x)).slice(0, 4);
+        const calm = tones.filter(t => t.semi && !tones.some(u => [1, 11].includes((u.semi - t.semi + 12) % 12))), safe = calm.length ? calm[rnd(calm.length)] : tones[tones.length - 1];
+        return ask(`The singer wants to hold one long note over ${name}. Which is safest?`, `{${safe.deg}}`, mix(near).map(o => `{${o.d}}`), `{${safe.deg}} is already in the chord. The other two sit one semitone from a chord note, so they grind when held. Pass through them instead.`);
+      };
+      return out;
+    }
+    const mine = about(L), out = [], take = f => { const q = f && f(); if (q) out.push(q); return !!q; };
+    take(mine.next); const rest = ['change', 'slide', 'key', 'over', 'drop', 'hold'], from = L.day % rest.length;
+    for (let i = 0; i < rest.length && out.length < 3; i++) take(mine[rest[(from + i) % rest.length]]);
     // one from memory: a week ago, or yesterday
     const old = LIST.find(x => x.day === L.day - 7) || LIST.find(x => x.day === L.day - 1);
-    if (old) { const o = parse(old.n), n = stack(o.root, old.v.split(' ')); c.chords.old = { n: old.N || o.label.replace(/\^$/, ''), d: n.map(x => tok(x.deg, x.midi)) }; out.push(clip(`From memory, Day ${old.day}: which clip is ${old.N || o.label.replace(/\^$/, '')}?`, ['old'], ['X'])); }
+    if (old) { const o = about(old), q = [o.next, o.slide, o.change, o.hold, o.over, o.key, o.drop].map((f, i, a) => a[(i + L.day) % a.length]).reduce((g, f) => g || f(), null); if (q) out.push({ ...q, q: `From Day ${old.day}. ${q.q}` }); }
     return out;
   }
 
@@ -189,7 +250,14 @@
       (window.DECKS = window.DECKS || []).push(lite);
     });
   };
-  window.Lesson = { compile: d => (d.lesson ? compile(d.lesson) : d), parse, roles, stack, lead, tok, degOf, bassMidi, ROLE_NAME, ROLE_JOB, ROLE, SCALES, semiOf };
+  // A chord's notes counted from its own root, read from its label: "{5}7♭9" gives 1 3 5 ♭7 ♭9
+  function relative(label) {
+    const m = asc(String(label)).replace('6/9', '69').match(/^\{([b#]*\d)\}([^{/]*)\^?(?:\/\{[b#]*\d\}\^?)?$/); if (!m) return '';
+    const s = m[2].replace(/\^$/, ''); let list; if (s === '°7(maj7)') return inOrder(['1', 'b3', 'b5', 'bb7', '7']); try { list = /^\(([^a-z]*,.*|[b#]?\d+)\)$/.test(s) ? ['1', ...s.slice(1, -1).split(',')] : roles(s); } catch (e) { return ''; }
+    return inOrder(list);
+  }
+  const inOrder = list => [...new Set(list)].sort((a, b) => a.replace(/\D/g, '') - b.replace(/\D/g, '') || ROLE[a][0] - ROLE[b][0]).map(sym).join(' ');
+  window.Lesson = { relative, inOrder, compile: d => (d.lesson ? compile(d.lesson) : d), parse, roles, stack, lead, tok, degOf, bassMidi, ROLE_NAME, ROLE_JOB, ROLE, SCALES, semiOf };
 })();
 /* Row format used by content/weeks-*.js:
    [id, chord, full name, voicing, scale, feel, why, [[progression, text]…], [[view, text, split?]…], [steps…], loop, groove, plain version, display name?] */

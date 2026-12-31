@@ -167,7 +167,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 4', p: 'A pop loop with its last chord missing. Pick one and hear how the loop restarts.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['min', 'V', 'IV', 'vi', 'inv1'] }] }
     ] },
 
@@ -195,9 +195,9 @@
     { v: '{1}', mv: 'down 2', to: ['b7@-1', '3', '5'], n: '{3}°/{b7}', fx: 'Diminished. Tense, wants to move to {4}^.' }
   ],
   quiz: [
-    { q: 'Which note makes it major?', o: ['{3}', '{5}', '{1}'], a: 0 },
-    { q: 'Which clip ends at home?', audio: [['major', 'IV', 'V'], ['IV', 'V', 'major']], o: ['A', 'B'], a: 1 },
-    { q: 'Lower {3} a semitone. You get…', o: ['{1}m', '{1}sus4', '{1}7'], a: 0 }
+    { q: "Your loop is {4}, {5}, then something. You want it to feel finished. What goes last?", o: ["{1}^", "{2}m", "{5}^ again"], a: 0, w: "{4} and {5} both lean toward {1}." },
+    { q: "The mix is crowded and the bass already plays {1}. Which note of the chord can you drop first?", o: ["{3}", "{5}"], a: 1, w: "{5} only supports. {3} is what makes it major." },
+    { q: "Your next track is in D. Which notes make its home chord?", o: ["D, F, A", "D, G, A", "D, F♯, A"], a: 2, w: "Count 4 semitones up from D to F♯, then 3 more to A." }
   ],
   tryit: { loop: ['major', 'vi', 'IV', null], options: [
     { k: 'V', l: '{5}', fx: 'Classic. Bar 4 pushes you back to the start.' },

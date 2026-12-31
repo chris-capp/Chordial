@@ -30,7 +30,7 @@
   const S = {
     keyMode: store.get('keyMode', 'daily'), inst: store.get('inst', 'piano'), mode: store.get('mode', 'strum'),
     strum: store.get('strum', 0.025), groove: store.get('groove', 'lofi'), bpm: store.get('bpm', 0),
-    view: store.get('view', 'roll'), names: store.get('names', 'both'), topic: 0, prog: null
+    view: store.get('view', 'roll'), names: store.get('naming', 'numerals'), topic: 0, prog: null
   };
   const K = () => T.KEYS[D.build ? Build.state.key : S.keyMode === 'daily' ? h % 12 : S.keyMode];
   // Text: F = prose with note/chord chips and tappable terms; FP = plain text; FL = button label
@@ -54,10 +54,11 @@
   const FP = (s, ctx) => T.fmt(K(), String(s || '').replace(TERM, (m, t, shown) => shown || t), { names: S.names, ctx });
   const FL = s => {
     const main = esc(FP(s, 'chord'));
+    if (S.names === 'numerals') { const r = Lesson.relative(s); return r ? `${main}<small class="rn rel">${r}</small>` : main; }
     if (S.names !== 'both' || !/\{/.test(s)) return main;
     return `${main}<small class="rn">${esc(T.fmt(K(), s, { names: 'numerals', ctx: 'chord' }))}</small>`;
   };
-  const chord = id => { const sp = typeof id === 'string' ? D.chords[id] : id; return { name: FP(sp.n, 'chord'), rn: S.names === 'both' && /\{/.test(sp.n) ? T.fmt(K(), sp.n, { names: 'numerals', ctx: 'chord' }) : '', beats: sp.t || 4, notes: T.voice(K(), sp) }; };
+  const chord = id => { const sp = typeof id === 'string' ? D.chords[id] : id; return { name: FP(sp.n, 'chord'), rn: S.names === 'numerals' ? Lesson.inOrder((sp.r || []).filter(Boolean)) : S.names === 'both' && /\{/.test(sp.n) ? T.fmt(K(), sp.n, { names: 'numerals', ctx: 'chord' }) : '', beats: sp.t || 4, notes: T.voice(K(), sp) }; };
   const TIER = { surface: 'Surface', deep: 'Deeper', abyss: 'Abyss', map: 'Connections' };
   const feedScreens = () => D.v2 ? D.progs : D.topics.find(t => t.feed).layers[0].screens;
   const headOf = s => ({ hero: '', practice: 'In practice', quote: 'The feeling', map: 'What it connects to', tomorrow: 'Tomorrow' }[s.k] ?? FP(s.h || ''));
@@ -335,11 +336,12 @@
       box.querySelectorAll('[data-qo]').forEach(x => x.classList.remove('ok', 'no'));
       b.classList.add(k === q.a ? 'ok' : 'no'); if (k !== q.a) box.querySelector(`[data-qo="${i}:${q.a}"]`).classList.add('ok');
       if (quizScore[i] == null) quizScore[i] = k === q.a;
+      if (q.w && !box.querySelector('.qwhy')) { const w = document.createElement('p'); w.className = 'qwhy'; w.innerHTML = F(q.w); box.append(w); }
       const right = Object.values(quizScore).filter(Boolean).length;
       if (Object.keys(quizScore).length === D.quiz.length) {
         const all = D.quiz.length, pass = right >= all - 1; store.set('mastered.' + D.id, pass);
         const n = nextDeck(), used = store.get('extras.' + todayKey, 0);
-        let msg = `${right} of ${all}. Listen again and come back to it.`;
+        let msg = `${right} of ${all}. Read the reasons above, then try them in Build.`;
         if (pass && n && isOpen(n)) msg = `${right} of ${all}. Day ${n.day} is already open.`;
         else if (pass && n && used < 2) { store.set('early', [...early(), n.id]); store.set('extras.' + todayKey, used + 1); msg = `${right} of ${all}. Day ${n.day} unlocked early.`; }
         else if (pass && n) msg = `${right} of ${all}. You’ve used today’s two early unlocks.`;
@@ -396,7 +398,7 @@
         <label class="field">Groove<select id="groove">${Object.entries(Audio2.GROOVES).map(([k, v]) => `<option value="${k}" ${S.groove === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
         <label class="field">Key<select id="keysel">${D.build ? '' : `<option value="daily" ${S.keyMode === 'daily' ? 'selected' : ''}>Today (${T.KEYS[h % 12].n})</option>`}${T.KEYS.map((k, i) => `<option value="${i}" ${(D.build ? Build.state.key : S.keyMode) === i ? 'selected' : ''}>${k.n}</option>`).join('')}</select></label>
         <label class="field">Playback<select id="modesel">${['block', 'strum', 'arp'].map(m => `<option value="${m}" ${S.mode === m ? 'selected' : ''}>${{ block: 'Block', strum: 'Strum', arp: 'Arpeggio' }[m]}</option>`).join('')}</select></label>
-        <label class="field">Chord names<select id="namesel">${[['both', 'Numerals + letters'], ['numerals', 'Numerals'], ['letters', 'Letters']].map(([k, l]) => `<option value="${k}" ${S.names === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="field">Chord names<select id="namesel">${[['numerals', 'Scale degrees'], ['both', 'Notes + degrees'], ['letters', 'Notes']].map(([k, l]) => `<option value="${k}" ${S.names === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field">Strum amount<input id="strum" type="range" min="0" max="0.12" step="0.005" value="${S.strum}"></label>
         <label class="field"><span id="bpmv">Tempo: ${S.bpm ? S.bpm + ' bpm' : 'groove default'}</span><input id="bpm" type="range" min="0" max="170" step="1" value="${S.bpm}"></label>
       </div>
@@ -429,7 +431,7 @@
     if (e.target.id === 'inst') { S.inst = v; store.set('inst', v); playSeq([chord(D.hero)]); }
     if (e.target.id === 'groove') { S.groove = v; store.set('groove', v); if (Audio2.isLooping() && S.prog) startDaw(); }
     if (e.target.id === 'modesel') { S.mode = v; store.set('mode', v); }
-    if (e.target.id === 'namesel') { S.names = v; store.set('names', v); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
+    if (e.target.id === 'namesel') { S.names = v; store.set('naming', v); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
     if (e.target.id === 'keysel' && D.build) { Build.select('key', v); return; }
     if (e.target.id === 'keysel') { S.keyMode = v === 'daily' ? 'daily' : +v; store.set('keyMode', S.keyMode); playing++; Audio2.stopLoop(); render(); $('#sheet').classList.add('open'); requestAnimationFrame(() => drawDaw(-1)); }
   });
@@ -504,11 +506,11 @@
   $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDeck(b.dataset.open); });
 
   $('#stage').addEventListener('click', e => {
-    if (e.target.closest('[data-lab]')) { store.set('tone', Stage.tone(Stage.tone() === 'key' ? 'chord' : 'key')); return; }
+    if (e.target.closest('[data-lab]')) { store.set('lights', Stage.tone(Stage.tone() === 'degrees' ? 'notes' : 'degrees')); return; }
     const c = Stage.current(); if (c && c.notes.length) playSeq([c]); });
 
   let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (D.v2) Stage.redraw(); drawAll(); goTopic(S.topic, false); }, 150); });
-  Stage.tone(store.get('tone', 'key'));
+  Stage.tone(store.get('lights', 'degrees'));
   render();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

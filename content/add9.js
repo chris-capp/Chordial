@@ -182,7 +182,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 1', p: 'A pop loop with its first chord missing. Pick one and hear the whole loop change.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['sus2', 'maj', 'madd9', 'maj9', 'six9', 'add2'] }] }
     ] },
 
@@ -218,9 +218,9 @@
   ],
 
   quiz: [
-    { q: 'What does “add” tell you?', o: ['There is no 7th', 'There is no 3rd', 'The 9th is in the bass'], a: 0 },
-    { q: 'Which clip has the 9th on top?', audio: [['majtop', 'majtop'], ['add9top', 'add9top']], o: ['A', 'B'], a: 1 },
-    { q: 'Lower {3} by a semitone. What do you get?', o: ['{1}sus2', '{1}m(add9)', '{1}6/9'], a: 1 }
+    { q: "A plain {1}^ sounds too basic at the end of a chorus, but it must still feel finished. What do you add?", o: ["{b7}", "{2} up high", "{4}"], a: 1, w: "{2} adds shine without any pull. {b7} would make it want to leave." },
+    { q: "Your add9 sounds muddy. What is the first fix?", o: ["Move {2} up an octave", "Add {7}", "Double {1} lower"], a: 0, w: "{1}, {2} and {3} crowd each other when they’re low. Give {2} space." },
+    { q: "You want the same shimmer in a sad verse. What do you change?", o: ["{3} to {b3}", "{2} to {b2}", "{5} to {4}"], a: 0, w: "That gives you {1}m(add9): the 9th stays, the mood flips." }
   ],
 
   tryit: { loop: [null, 'v', 'vim7', 'ivadd9'], options: [

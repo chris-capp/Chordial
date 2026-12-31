@@ -52,3 +52,8 @@ One chord or concept per day, explored to absurd depth, for a producer (FL Studi
 - **Build** (`js/build.js`) is a deck with its own pages: Make, Notes, Moves, Next, Saved. Progressions and the current draft live in `localStorage` only.
 - **`js/mech.js`** does all the analysis (tones, friction, root move, voices, tension, expectation) for Build and for the lessons’ Inside and Moves pages. Reasons are checked against the real notes; `node tests/build.test.js` covers every type on every root.
 - **Convention:** plain numbers count from the chord’s root; Roman numerals count from the key. Tap the label on the keyboard to switch.
+
+## Version 7: usable checks, degrees first
+
+- **Checks ask about use, never listening:** next chord, semitone slide, what to change, another key, lead scale, what to drop, what to hold. Days 15+ are generated in `js/lesson.js` (`quiz`); Days 2–14 are written by hand. Every question needs a reason (`w`).
+- **Chord names are scale degrees by default** (V7♯5), with the notes relative to the chord beneath (1 3 ♯5 ♭7). Letters are a setting in the DAW sheet; the label on the keyboard switches the keys.

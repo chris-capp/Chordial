@@ -233,7 +233,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 3', p: 'A lo-fi loop with a gap. Pick a chord and hear how the whole phrase changes.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'min', 'sus2', 'v7sus', 'quartal', 'power', 'iv64', 'v:Fourth-Species Counterpoint and Suspensions'] }] }
     ] },
 
@@ -271,9 +271,9 @@
   ],
 
   quiz: [
-    { q: 'Which note replaces the 3rd?', o: ['{2}', '{4}', '{6}'], a: 1 },
-    { q: 'In which clip does the sus4 delay home?', audio: [['maj', 'maj', 'maj'], ['sus4', 'sus4', 'maj']], o: ['A', 'B'], a: 1 },
-    { q: 'Where does {4} most want to go?', o: ['Up to {#4}', 'Down to {3}', 'Up to {5}'], a: 1 }
+    { q: "Bar 4 lands on {1}^. You want bar 3 to make people wait for it. What goes there?", o: ["{1}sus4", "{1}^", "{1}5"], a: 0, w: "{4} hangs one semitone above {3}, so bar 4 feels like an answer." },
+    { q: "Your {1}sus4 pad needs to settle. What do you move?", o: ["{5} up to {6}", "{4} down to {3}", "{1} up to {2}"], a: 1, w: "Only the hanging note has to move. The rest can ring on." },
+    { q: "The singer is holding {3} while you play {1}sus4. What happens?", o: ["It clashes with {4}", "It blends in", "It turns minor"], a: 0, w: "{3} and {4} are one semitone apart. Wait for the singer to leave {3}, or use {1}^." }
   ],
 
   tryit: { loop: ['ivsus2', 'vim7', null, 'maj'], options: [

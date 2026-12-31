@@ -157,7 +157,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 2', p: 'A rising line with one step missing.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['I', 'I6', 'I7', 'Vaug', 'imaug'] }] }
     ] },
 
@@ -183,9 +183,9 @@
     { v: '{1}', mv: 'down 1', to: ['7@-1', '3', '#5'], n: '{3}/{7}', fx: '{3}^ pointing to {6}m.', star: true }
   ],
   quiz: [
-    { q: 'What changes from {1}^ to {1}+?', o: ['{5} rises to {#5}', '{3} drops to {b3}', '{1} rises'], a: 0 },
-    { q: 'Which clip is augmented?', audio: [['augc'], ['I']], o: ['A', 'B'], a: 0 },
-    { q: 'Where does {#5} want to go?', o: ['Up to {6}', 'Down to {4}', 'Nowhere'], a: 0 }
+    { q: "You go from {1}^ to {4}^ and want more lift. What do you put between them?", o: ["{1}+", "{1}m", "{1}sus2"], a: 0, w: "{5} climbs to {#5} and then to {6}, which is in {4}^." },
+    { q: "You have {1}+. Which note do you move to land on {6}m?", o: ["{1} down to {7}", "{3} up to {4}", "{#5} up to {6}"], a: 2, w: "{1} and {3} stay. One semitone does it." },
+    { q: "Your {5}7 leads to {1}^. How do you make it reach harder?", o: ["Lower {4} to {3}", "Raise {2} to {#2}", "Take out {7}"], a: 1, w: "{#2} is one semitone below {3}, so a third voice now pushes home." }
   ],
   tryit: { loop: ['I', null, 'I6', 'I7'], options: [
     { k: 'augc', l: '{1}+', fx: 'The line climbs smoothly: {5}, {#5}, {6}, {b7}.' },

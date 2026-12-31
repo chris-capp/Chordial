@@ -348,3 +348,14 @@ button:active>.go{transform:scale(.88)}
 .addb,.svx{border:0;background:none;color:var(--accent-ink);font-family:var(--sans);font-weight:650;font-size:15px;min-height:48px;padding:0 10px}.svx{color:var(--muted);font-weight:500}
 .sv{display:flex;align-items:center;border-top:1px solid var(--rule)}.svb{flex:1;text-align:left;border:0;background:none;padding:11px 0;font-family:var(--sans)}.svb b{display:block;font-size:16px;font-weight:650}.svb small{color:var(--muted);font-size:14px}
 @media (max-width:360px){.top{padding-left:16px;padding-right:16px}.tools{gap:6px}.dawbtn{padding:0 9px}}
+
+/* the check explains itself once answered */
+.qwhy{margin:10px 0 0!important;font-size:16px!important;color:var(--muted)}
+.l .q{margin-bottom:28px}.l .q .qt{font-size:17px;line-height:1.45;margin-bottom:10px}
+.q .opt{text-align:left}
+
+/* degrees first */
+.light b.w3{font-size:9.5px}.light b.w4{font-size:8.5px;letter-spacing:-.06em}
+.relbig{font-size:20px!important;font-weight:600;color:var(--accent-ink);letter-spacing:.01em;margin:-4px 0 14px!important}
+.cn small.rel,.tk small.rel{font-size:11.5px;letter-spacing:0;opacity:.75;font-weight:500;color:inherit}.tk small.rel{color:var(--muted);opacity:1}
+.bars .cn small.rel{font-size:10.5px}

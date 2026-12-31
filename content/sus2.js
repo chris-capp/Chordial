@@ -194,7 +194,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 3', p: 'Same loop as yesterday. Compare sus2 with sus4 in the gap.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['sus4', 'maj', 'min', 'add9', 'madd9', 'lyd', 'vsus4'] }] }
     ] },
 
@@ -230,9 +230,9 @@
   ],
 
   quiz: [
-    { q: 'Which note replaces the 3rd?', o: ['{2}', '{4}', '{6}'], a: 0 },
-    { q: 'In which clip does the chord turn minor?', audio: [['sus2', 'sus2', 'maj'], ['sus2', 'sus2', 'min']], o: ['A', 'B'], a: 1 },
-    { q: 'Which chord has the same notes as {1}sus2?', o: ['{4}sus4', '{5}sus4', '{2}sus4'], a: 1 }
+    { q: "You need a pad that is neither happy nor sad, so the vocal can decide. Which one?", o: ["{1}m", "{1}sus2", "{1}7"], a: 1, w: "With no 3rd in the chord, the singer’s {3} or {b3} sets the mood." },
+    { q: "You have {1}sus2 and want it to turn dark. What do you do?", o: ["Raise {2} to {b3}", "Raise {2} to {3}", "Lower {5} to {4}"], a: 0, w: "{2} to {b3} is one semitone, and it lands on the minor 3rd." },
+    { q: "Your bass player moves to {5} under your {1}sus2. What do people hear?", o: ["{5}sus4", "{5}7", "Still {1}sus2"], a: 0, w: "Same three notes. The lowest one decides which chord it is." }
   ],
 
   tryit: { loop: ['vim7', 'ivsus2', null, 'maj'], options: [

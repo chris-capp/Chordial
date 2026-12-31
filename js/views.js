@@ -1,16 +1,19 @@
 /* The six pages of a lesson. Each returns HTML; taps are handled in app.js (lessonTap). */
 (function () {
   const U = window.LessonUI = {}; const D = () => U.D();
-  const chain = names => names.map(n => `<span class="cn">${U.FL(n.replace(/\^$/, ''))}</span>`).join('');
+  const chain = names => names.map(n => `<span class="cn">${U.FL(n)}</span>`).join('');
   const line = (path, names) => `<button class="line" type="button" data-play="${path}"><span class="go" aria-hidden="true"></span><span class="chain">${chain(names)}</span></button>`;
   const plural = (n, w) => `${n || 'no'} ${w}${n === 1 ? '' : 's'}`;
 
+  const L2 = d => Lesson.inOrder(d.chords.X.r.filter(Boolean));
   window.Views = {
     l_hear() {
       const d = D(), L = d.L, both = U.S.names === 'both', big = U.T.fmt(U.K(), d.name, { names: U.S.names === 'numerals' ? 'numerals' : 'letters', ctx: 'chord' });
+      const rel = U.S.names === 'letters' ? '' : L2(d);
       return `<p class="wk-tag">Week ${d.week}: ${U.esc(d.theme)}</p>
         <h1 class="big" style="--n:${Math.max(4, [...big].length)}">${U.esc(big)}</h1>
         <p class="sub">${U.esc(U.FP(d.full))}${both && !d.named ? `, <b>${U.esc(U.T.fmt(U.K(), d.name, { names: 'numerals', ctx: 'chord' }))}</b> in ${U.esc(U.K().n)}` : ''}</p>
+        ${rel ? `<p class="relbig">${rel}</p>` : ''}
         <p class="feel">${U.F(L.feel)}</p>
         <button class="main" type="button" data-play="self"><span class="go" aria-hidden="true"></span>Play the chord</button>
         <h3>Against the plain version</h3>
@@ -52,6 +55,6 @@
         <button class="mid" type="button" draggable="true" data-midi="0">Send the loop as MIDI</button>
         <button class="take" type="button" data-build="${U.esc(L.src.loop)}|Today’s loop">Change this loop in Build</button>`;
     },
-    l_check() { return `${this.quiz({ h: 'Did it stick?', p: 'Miss no more than one and tomorrow opens early.' })}<div class="tom">${this.tomorrow()}</div>`; }
+    l_check() { return `${this.quiz({ h: 'Could you use it?', p: 'Real situations, no listening tests. Miss no more than one and tomorrow opens early.' })}<div class="tom">${this.tomorrow()}</div>`; }
   };
 })();

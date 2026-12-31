@@ -166,7 +166,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 2', p: 'A dark loop with its second chord missing.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'bVI', 'bVII', 'V', 'm7'] }] }
     ] },
 
@@ -194,9 +194,9 @@
     { v: '{1}', mv: 'down 1', to: ['7@-1', 'b3', '5'], n: '{b3}+/{7}', fx: 'Augmented. Eerie.' }
   ],
   quiz: [
-    { q: 'Which note makes it minor?', o: ['{b3}', '{5}', '{1}'], a: 0 },
-    { q: 'Which clip is minor?', audio: [['maj'], ['minor']], o: ['A', 'B'], a: 1 },
-    { q: 'Raise {b3} one key. You get…', o: ['{1}', '{1}sus4', '{1}m7'], a: 0 }
+    { q: "Your loop sits on {1}^ and you want the bridge to darken without moving the bass. What do you do?", o: ["Lower {3} to {b3}", "Lower {5} to {4}", "Add {6}"], a: 0, w: "One semitone on the 3rd turns the whole mood." },
+    { q: "Your loop is in {1}m. Which chord drops the floor but keeps {1} and {b3} ringing?", o: ["{5}^", "{b6}^", "{b7}^"], a: 1, w: "{b6}^ is {b6}, {1} and {b3}. Two notes stay, so it’s smooth." },
+    { q: "Your next track is in A minor. Which notes make its home chord?", o: ["A, C, E", "A, C♯, E", "A, D, E"], a: 0, w: "Count 3 semitones up from A to C, then 4 more to E." }
   ],
   tryit: { loop: ['minor', null, 'bIII', 'bVII'], options: [
     { k: 'bVI', l: '{b6}', fx: 'The epic choice. Warm and sad.' },

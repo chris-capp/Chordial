@@ -161,7 +161,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 1', p: 'A neo-soul loop with its first chord missing.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['maj', 'I7', 'maj9', 'IVmaj7', 'vi7'] }] }
     ] },
 
@@ -189,9 +189,9 @@
     { v: '{1}', mv: 'down 1', to: ['7@-1', '3', '5', '7'], n: '{3}m/{7}', fx: 'The root falls away: a minor chord was inside.', star: true }
   ],
   quiz: [
-    { q: 'What does maj7 add to {1}^?', o: ['{7}', '{b7}', '{6}'], a: 0 },
-    { q: 'Which clip is the maj7?', audio: [['I7'], ['maj7']], o: ['A', 'B'], a: 1 },
-    { q: 'Lower {7} one key. You get…', o: ['{1}7', '{1}6', '{1}m7'], a: 0 }
+    { q: "Your last chord is {1}^ but it sounds like a nursery rhyme. What makes it wistful and still home?", o: ["Add {b7}", "Add {7}", "Add {4}"], a: 1, w: "{7} glows next to {1}. {b7} would push it toward {4}." },
+    { q: "Your melody lands on {1}, right next to the {7} in your chord, and it stings. What do you do?", o: ["Use {1}6 instead", "Turn up the reverb", "Add {b7} too"], a: 0, w: "{6} is sweet as well, and sits a comfortable distance from {1}." },
+    { q: "You want two dreamy chords to rock between all day. Which pair?", o: ["{1}maj7 and {5}7", "{1}maj7 and {4}maj7", "{1}maj7 and {7}°"], a: 1, w: "Neither one has a tritone, so nothing forces an ending." }
   ],
   tryit: { loop: [null, 'vi7', 'ii7', 'V7'], options: [
     { k: 'maj7', l: '{1}maj7', fx: 'Warm and smooth. Fits the 7th-chord world.' },

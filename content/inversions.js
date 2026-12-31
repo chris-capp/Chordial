@@ -160,7 +160,7 @@
 
     { id: 'use', t: 'Use it', bridge: 'Your turn: fill a loop, then a quick check.', layers: [
       { tier: 'surface', screens: [{ k: 'tryit', h: 'Fill bar 2', p: 'The bass walks down. Pick the chord that keeps it walking.' }] },
-      { tier: 'deep', screens: [{ k: 'quiz', h: 'Check', p: 'Get two of three to unlock tomorrow early.' }] },
+      { tier: 'deep', screens: [{ k: 'quiz', h: 'Could you use it?', p: 'Get two of three to unlock tomorrow early.' }] },
       { tier: 'map', screens: [{ k: 'map', ids: ['root', 'first', 'second', 'V6', 'cad'] }] }
     ] },
 
@@ -184,9 +184,9 @@
     { v: '{1}', mv: 'down 8', to: ['4@-1', '3', '5'], n: '{4}maj9 (no 3rd)', fx: 'With {4} under it, the notes read as a dreamy maj9.' }
   ],
   quiz: [
-    { q: 'In {1}/{3}, which note is lowest?', o: ['{1}', '{3}', '{5}'], a: 1 },
-    { q: 'Which clip sounds most finished?', audio: [['second'], ['root']], o: ['A', 'B'], a: 1 },
-    { q: 'What does an inversion change?', o: ['The bass note', 'The chord’s notes', 'The key'], a: 0 }
+    { q: "Going from {1}^ to {6}m, you want the bass to step down smoothly. What goes in between?", o: ["{5}/{7}", "{5}^", "{4}^"], a: 0, w: "The bass walks {1}, {7}, {6} instead of jumping." },
+    { q: "Your last chord sounds unfinished. It’s {1}/{5}. What do you change?", o: ["Add {b7}", "Put {1} in the bass", "Take out {3}"], a: 1, w: "With {5} in the bass it still feels like it’s about to move." },
+    { q: "Two chords jump around on your keys. How do you smooth them without changing the harmony?", o: ["Turn one over so the shared notes stay put", "Play both an octave higher", "Take out the 3rds"], a: 0, w: "An inversion keeps the same chord and shortens the distance." }
   ],
   tryit: { loop: ['root', null, 'vi', 'vi5'], options: [
     { k: 'I7b', l: '{1}/{7}', fx: 'The bass steps down {1}, {7}, {6}, {5}. Smooth.' },
